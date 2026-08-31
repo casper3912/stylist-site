@@ -1,0 +1,87 @@
+name: build-verify-publish
+
+# The client edits content.json (or drops a photo into img-src/) in the GitHub web UI.
+# This rebuilds, verifies at both oracle layers, and deploys — or fails loudly with a
+# plain-language error and leaves the live site untouched (WS9 acceptance).
+# Pattern inherited from casper3912/ai-productivity-evidence-graph.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pin build date to the commit (byte-determinism, never the wall clock)
+        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --pretty=%ct)" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install build deps (pinned)
+        run: pip install -r requirements.txt
+      - name: Pick mode — release when content.json exists (post GATE-1), else placeholder preview
+        run: |
+          if [ -f content.json ]; then echo "MODE=release" >> "$GITHUB_ENV"; else echo "MODE=preview" >> "$GITHUB_ENV"; fi
+      - name: Validate content (plain-language errors for the client)
+        run: |
+          set +e
+          if [ "$MODE" = release ]; then python3 validate_content.py content.json --no-placeholders; else python3 validate_content.py content.example.json; fi
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            echo "::error title=content.json needs a fix::Open the 'Validate content' step above — it names the line. The live site has NOT changed."
+            exit $rc
+          fi
+      - name: Build
+        run: |
+          if [ "$MODE" = release ]; then python3 build.py --release; else python3 build.py; fi
+      - name: Determinism check — a second build must be byte-identical
+        run: |
+          cp build-manifest.json /tmp/m1.json
+          if [ "$MODE" = release ]; then python3 build.py --release; else python3 build.py; fi
+          diff /tmp/m1.json build-manifest.json
+      - name: Install verify deps
+        run: npm ci
+      - name: Install Chromium for oracle L2
+        run: npx playwright install --with-deps chromium
+      - name: Oracle L0 — invariants (check-constraints)
+        run: node verify/check-constraints.mjs
+      - name: Oracle L1 — jsdom (embedded suite + structural)
+        run: node verify/verify.js
+      - name: Oracle L2 — Playwright/Chromium (layout, network, axe)
+        run: node verify/verify-visual.js
+      - name: Oracle L3 — Lighthouse mobile thresholds
+        run: bash verify/lighthouse.sh
+      - name: Stage site (index.html + img/ + robots + sitemap + CNAME)
+        run: |
+          mkdir _site
+          cp index.html robots.txt sitemap.xml build-manifest.json _site/
+          cp -r img _site/img
+          [ -f CNAME ] && cp CNAME _site/ || true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build-verify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

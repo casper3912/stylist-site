@@ -1,0 +1,8 @@
+[tool.mutmut]
+paths_to_mutate = ["validate_content.py"]
+tests_dir = ["tests/"]
+also_copy = ["content.schema.json", "content.example.json", "build.py", "template.html", "img-src/"]
+
+[tool.ruff]
+extend-exclude = ["mutants", "node_modules", "img-src"]
+line-length = 140

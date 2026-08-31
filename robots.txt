@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://casper3912.github.io/stylist-site/sitemap.xml

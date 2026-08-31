@@ -1,0 +1,241 @@
+{
+  "identity": {
+    "stylist_name": "CLIENT_NAME",
+    "business_name": "CLIENT_BUSINESS",
+    "tagline": "Hair & makeup artist in Avon, Indiana",
+    "hero_lede": "Lived-in color, honest consultations, and event makeup that photographs well — all by appointment in a private suite.",
+    "wordmark_text": "CLIENT_BUSINESS",
+    "logo_path": null
+  },
+  "theme": {
+    "accent_preset": "rose-gold",
+    "accent_hex": null
+  },
+  "contact": {
+    "phone": "+13175550100",
+    "email": "hello@example.com",
+    "instagram": "example",
+    "facebook_url": "https://www.facebook.com/example",
+    "tiktok": null
+  },
+  "location": {
+    "salon_or_suite_name": "Example Salon Suites",
+    "street": "123 Example St, Suite 12",
+    "city": "Avon",
+    "state": "IN",
+    "zip": "46123",
+    "maps_url": "https://maps.google.com/?q=123+Example+St+Avon+IN+46123",
+    "parking_note": "Free parking out front. Enter through the side door and I'm the third suite on the left.",
+    "geo": null,
+    "hours": {
+      "mon": "closed",
+      "tue": "10:00 AM – 6:00 PM",
+      "wed": "10:00 AM – 6:00 PM",
+      "thu": "10:00 AM – 7:00 PM",
+      "fri": "9:00 AM – 5:00 PM",
+      "sat": "9:00 AM – 3:00 PM",
+      "sun": "by appointment"
+    }
+  },
+  "booking": {
+    "vendor": "other",
+    "mode": "link",
+    "url": "https://example.com/book",
+    "embed_snippet": null,
+    "deposit_policy_text": "A $25 deposit holds your appointment and comes off your total.",
+    "cancellation_policy_text": "Please give 24 hours' notice to reschedule so I can offer the time to someone else."
+  },
+  "services": [
+    {
+      "category": "Hair",
+      "name": "Women's cut & style",
+      "from_price": 55,
+      "price_display": "from $55",
+      "duration_min": 60,
+      "description": "Consultation, shampoo, precision cut and a finished blowout.",
+      "bookable": true
+    },
+    {
+      "category": "Hair",
+      "name": "Men's cut",
+      "from_price": 30,
+      "price_display": "from $30",
+      "duration_min": 30,
+      "description": "Clipper or scissor cut with a clean neckline.",
+      "bookable": true
+    },
+    {
+      "category": "Hair",
+      "name": "All-over color",
+      "from_price": 95,
+      "price_display": "from $95",
+      "duration_min": 120,
+      "description": "Single-process color, root to end, with a gloss and blowout.",
+      "bookable": true
+    },
+    {
+      "category": "Hair",
+      "name": "Balayage / highlights",
+      "from_price": 165,
+      "price_display": "from $165",
+      "duration_min": 180,
+      "description": "Hand-painted dimension or foils, toner, and style. Price depends on length and density.",
+      "bookable": true
+    },
+    {
+      "category": "Hair",
+      "name": "Blowout & style",
+      "from_price": 40,
+      "price_display": "from $40",
+      "duration_min": 45,
+      "description": "Wash, blow-dry and finish for an event or just because.",
+      "bookable": true
+    },
+    {
+      "category": "Makeup",
+      "name": "Event makeup",
+      "from_price": 85,
+      "price_display": "from $85",
+      "duration_min": 60,
+      "description": "Full face with lashes for photos, parties, or a night out.",
+      "bookable": true
+    },
+    {
+      "category": "Makeup",
+      "name": "Makeup lesson",
+      "from_price": 120,
+      "price_display": "from $120",
+      "duration_min": 90,
+      "description": "One-on-one, using your own kit. Leave with a routine you can actually repeat.",
+      "bookable": true
+    },
+    {
+      "category": "Bridal",
+      "name": "Bridal hair & makeup",
+      "from_price": null,
+      "price_display": "quoted",
+      "duration_min": null,
+      "description": "Trial included. Bridal party pricing per person; on-location available. Request a quote below.",
+      "bookable": false
+    },
+    {
+      "category": "Bridal",
+      "name": "Bridal party (per person)",
+      "from_price": null,
+      "price_display": "quoted",
+      "duration_min": null,
+      "description": "Hair or makeup for bridesmaids, moms, and flower girls. Travel fee applies outside Hendricks County.",
+      "bookable": false
+    }
+  ],
+  "gallery": [
+    {
+      "src": "img/g01-balayage.webp",
+      "alt": "Long, soft caramel balayage with face-framing highlights on brunette hair",
+      "category": "hair",
+      "featured": true
+    },
+    {
+      "src": "img/g02-bridal-updo.webp",
+      "alt": "Low textured bridal updo with loose face-framing pieces and a pearl pin",
+      "category": "bridal",
+      "featured": true
+    },
+    {
+      "src": "img/g03-glam-makeup.webp",
+      "alt": "Soft glam event makeup with a warm smoky eye and nude lip",
+      "category": "makeup",
+      "featured": true
+    },
+    {
+      "src": "img/g04-bob.webp",
+      "alt": "Sharp collarbone-length bob with a blunt finish",
+      "category": "hair",
+      "featured": false
+    },
+    {
+      "src": "img/g05-copper.webp",
+      "alt": "Vivid copper all-over color with a glossy blowout",
+      "category": "hair",
+      "featured": false
+    },
+    {
+      "src": "img/g06-bridal-makeup.webp",
+      "alt": "Natural bridal makeup with a glowing complexion and defined lashes",
+      "category": "bridal",
+      "featured": false
+    },
+    {
+      "src": "img/g07-blonde.webp",
+      "alt": "Bright, dimensional blonde highlights with a shadow root",
+      "category": "hair",
+      "featured": false
+    },
+    {
+      "src": "img/g08-half-up.webp",
+      "alt": "Half-up half-down hollywood waves for a wedding guest",
+      "category": "bridal",
+      "featured": false
+    }
+  ],
+  "about": {
+    "headline": "Hi, I'm CLIENT_NAME.",
+    "paragraphs": [
+      "I've been behind the chair for over a decade, and the part I still love most is the consultation — figuring out what actually works for your hair, your mornings, and your budget, then making it happen.",
+      "Color is my specialty (lived-in blondes and dimensional brunettes especially), and I do bridal and event makeup on weekends. Everything is by appointment in my private suite, so it's just you and me."
+    ],
+    "portrait_path": "img/portrait.webp",
+    "credentials": [
+      "Indiana licensed cosmetologist",
+      "Redken certified colorist",
+      "Bridal & airbrush makeup certified"
+    ],
+    "years_experience": 12
+  },
+  "reviews": [
+    {
+      "quote": "She listened, actually listened, and then gave me the best blonde I've had in years. No brassiness three months later.",
+      "author": "Jessica L.",
+      "source": "google",
+      "date": "2026-05"
+    },
+    {
+      "quote": "Did hair and makeup for my whole bridal party of six and we were all done early. Everyone looked like themselves, just better.",
+      "author": "Megan R.",
+      "source": "facebook",
+      "date": "2026-06"
+    },
+    {
+      "quote": "First stylist who didn't take off four inches when I asked for a trim. Found my person.",
+      "author": "Derek P.",
+      "source": "google",
+      "date": "2026-03"
+    }
+  ],
+  "quote_form": {
+    "enabled": true,
+    "mode": "mailto",
+    "endpoint": null,
+    "fields": [
+      "event_date",
+      "event_type",
+      "party_size",
+      "location",
+      "message"
+    ]
+  },
+  "seo": {
+    "title": "CLIENT_BUSINESS — Hair & Makeup Artist, Avon IN",
+    "description": "CLIENT_NAME is a licensed stylist and makeup artist in Avon, Indiana: color, cuts, blowouts, event and bridal makeup. Book online in under a minute.",
+    "og_image_path": "img/og.png",
+    "canonical_url": "https://casper3912.github.io/stylist-site/",
+    "schema_type": "BeautySalon",
+    "price_range": "$$"
+  },
+  "flags": {
+    "instagram_embed": false,
+    "analytics": "none",
+    "analytics_id": null,
+    "credit": false
+  }
+}

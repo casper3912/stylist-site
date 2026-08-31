@@ -1,0 +1,18 @@
+[
+  {"name": "validate-content",   "run": "python3 validate_content.py content.example.json"},
+  {"name": "build",              "run": "python3 build.py --inline preview.html"},
+  {"name": "python-gate",        "run": "python3 {tools}/agent-testing-toolkit/scripts/agtest.py gate --path ."},
+  {"name": "invariants-L0",      "run": "node verify/check-constraints.mjs"},
+  {"name": "markup",             "run": "python3 {tools}/markup-lint/scripts/markuplint.py page index.html"},
+  {"name": "hostile-viewer",     "run": "python3 {tools}/sandbox-probe/scripts/sandboxprobe.py probe index.html"},
+  {"name": "jsdom-L1",           "run": "node verify/verify.js"},
+  {"name": "real-browser",       "run": "python3 {tools}/browser-oracle/scripts/browseroracle.py run index.html --expect-text \"#test-summary\" \"PASS 42/42\""},
+  {"name": "playwright-L2",      "run": "node verify/verify-visual.js"},
+  {"name": "accessibility",      "run": "python3 {tools}/a11y-audit/scripts/a11yaudit.py scan index.html --impact-min serious"},
+  {"name": "links",              "run": "python3 {tools}/link-check/scripts/linkcheck.py page index.html", "allow_fail": true},
+  {"name": "lighthouse-L3",      "run": "bash verify/lighthouse.sh"},
+  {"name": "visual-baseline",    "run": "python3 {tools}/visual-diff/scripts/visualdiff.py capture index.html verify/visual/current-1280.png"},
+  {"name": "visual-diff",        "run": "python3 {tools}/visual-diff/scripts/visualdiff.py diff verify/visual/baselines/current-1280.png verify/visual/current-1280.png"},
+  {"name": "secrets",            "run": "python3 {tools}/secret-scan/scripts/secretscan.py scan docs"},
+  {"name": "bundle",             "run": "python3 {tools}/bundle-verify/scripts/bundleverify.py manifest . --out MANIFEST.json --exclude \"node_modules/*\" --exclude \"verify/shots/*\" --exclude \"verify/visual/*\" --exclude \"__pycache__/*\" --exclude \".hypothesis/*\" --exclude \".mypy_cache/*\" --exclude \".ruff_cache/*\" --exclude \".pytest_cache/*\" --exclude \".git/*\""}
+]

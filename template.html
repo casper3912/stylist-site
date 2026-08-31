@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__SEO_TITLE__</title>
+<meta name="description" content="__SEO_DESCRIPTION__">
+<link rel="canonical" href="__CANONICAL__">
+<meta name="theme-color" content="__ACCENT_INK__">
+<meta property="og:type" content="website">
+<meta property="og:title" content="__SEO_TITLE__">
+<meta property="og:description" content="__SEO_DESCRIPTION__">
+<meta property="og:url" content="__CANONICAL__">
+<meta property="og:image" content="__OG_IMAGE_ABS__">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="__SEO_TITLE__">
+<meta name="twitter:description" content="__SEO_DESCRIPTION__">
+<meta name="twitter:image" content="__OG_IMAGE_ABS__">
+<link rel="icon" href="data:image/svg+xml,__FAVICON_SVG__">
+<script type="application/ld+json">__JSON_LD__</script>
+<style>
+/* ── tokens ─────────────────────────────────────────────────────────────── */
+:root{
+  --bg:__C_BG__;--surface:__C_SURFACE__;--ink:__C_INK__;--muted:__C_MUTED__;--line:__C_LINE__;
+  --accent:__C_ACCENT__;--accent-ink:__C_ACCENT_INK__;--accent-soft:__C_ACCENT_SOFT__;--on-accent:#fff;
+  --radius:14px;--shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px -12px rgba(0,0,0,.18);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+  --barh:64px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;font:16px/1.55 var(--font);color:var(--ink);background:var(--bg);padding-bottom:var(--barh)}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--accent-ink)}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;line-height:1.15;margin:0 0 .5rem}
+h1{font-size:clamp(2rem,7vw,3.25rem)}
+h2{font-size:clamp(1.6rem,5vw,2.25rem)}
+h3{font-size:1.125rem;font-family:var(--font);font-weight:600}
+p{margin:0 0 1rem}
+.wrap{width:min(100% - 2.5rem,1080px);margin-inline:auto}
+.section{padding:3.25rem 0}
+.eyebrow{display:block;font-size:.8rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:.5rem}
+.lede{color:var(--muted);font-size:1.05rem;max-width:56ch}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--accent-ink);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:1rem;top:-3rem;background:var(--ink);color:#fff;padding:.5rem .75rem;border-radius:6px;z-index:100}
+.skip:focus{top:1rem}
+
+/* ── buttons ───────────────────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.75rem 1.4rem;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid transparent;cursor:pointer;font-size:1rem;line-height:1.2;transition:transform .12s ease,box-shadow .12s ease}
+.btn:active{transform:translateY(1px)}
+.btn-book{background:var(--accent-ink);color:var(--on-accent);box-shadow:var(--shadow)}
+.btn-book:hover{filter:brightness(1.08)}
+.btn-ghost{background:transparent;color:var(--accent-ink);border-color:var(--accent)}
+.btn-ghost:hover{background:var(--accent-soft)}
+
+/* ── header / nav ──────────────────────────────────────────────────────── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:1rem}
+.wordmark{font-family:var(--serif);font-size:1.25rem;color:var(--ink);text-decoration:none;letter-spacing:.01em;display:flex;align-items:center;gap:.6rem}
+.wordmark img{height:34px;width:auto}
+.nav{display:none;gap:1.5rem;align-items:center}
+.nav a{color:var(--ink);text-decoration:none;font-weight:500;font-size:.95rem}
+.nav a:hover{color:var(--accent-ink)}
+.top .btn-book{display:none;min-height:42px;padding:.55rem 1.1rem}
+
+/* ── hero ──────────────────────────────────────────────────────────────── */
+.hero{padding:2.5rem 0 2rem}
+.hero .wrap{display:grid;gap:1.75rem}
+.hero .copy{display:flex;flex-direction:column;gap:.75rem}
+.hero .tagline{font-size:1.15rem;color:var(--muted);max-width:44ch}
+.hero .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.5rem}
+.hero .policy{font-size:.9rem;color:var(--muted);margin:0}
+.hero .art{aspect-ratio:4/5;border-radius:calc(var(--radius) + 6px);overflow:hidden;background:var(--accent-soft);box-shadow:var(--shadow)}
+.hero .art img{width:100%;height:100%;object-fit:cover}
+
+/* ── services ──────────────────────────────────────────────────────────── */
+.services .group{margin-top:1.75rem}
+.services .group h3{font-family:var(--serif);font-size:1.35rem;font-weight:500;color:var(--ink);margin-bottom:.75rem;padding-bottom:.35rem;border-bottom:1px solid var(--line)}
+.svc{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.svc a,.svc .row{display:grid;grid-template-columns:1fr auto;gap:.15rem 1rem;align-items:start;padding:.9rem 1rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);text-decoration:none;color:inherit;transition:border-color .12s,box-shadow .12s}
+.svc a:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.svc .name{font-weight:600}
+.svc .price{font-weight:600;color:var(--accent-ink);white-space:nowrap;text-align:right}
+.svc .desc{grid-column:1/-1;color:var(--muted);font-size:.93rem}
+.svc .meta{grid-column:1/-1;color:var(--muted);font-size:.8rem}
+.svc .arrow{grid-column:2;grid-row:3;justify-self:end;color:var(--accent-ink);font-size:.85rem;font-weight:600}
+.svc .row .price{color:var(--muted)}
+
+/* ── gallery ───────────────────────────────────────────────────────────── */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin-top:1.5rem}
+.grid .tile{position:relative;padding:0;border:0;background:var(--accent-soft);border-radius:12px;overflow:hidden;cursor:zoom-in;aspect-ratio:4/5}
+.grid .tile img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.grid .tile:hover img{transform:scale(1.03)}
+.grid .tile.featured{grid-column:span 2;aspect-ratio:4/3}
+.grid .tile .tag{position:absolute;left:.6rem;bottom:.6rem;background:rgba(255,255,255,.9);color:var(--ink);font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:.25rem .5rem;border-radius:999px}
+.ig{margin-top:1.25rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.lightbox{position:fixed;inset:0;z-index:60;display:none;background:rgba(20,14,16,.92);align-items:center;justify-content:center;padding:1rem}
+.lightbox.open{display:flex}
+.lightbox img{max-width:min(100%,1100px);max-height:calc(100vh - 6rem);width:auto;height:auto;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lb-fig{margin:0}
+.lightbox figcaption{position:absolute;left:0;right:0;bottom:1rem;text-align:center;color:#fff;font-size:.9rem;padding:0 4rem}
+.lightbox .x,.lightbox .nav-btn{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;width:44px;height:44px;border-radius:50%;font-size:1.4rem;cursor:pointer;display:grid;place-items:center}
+.lightbox .x{top:.75rem;right:.75rem}
+.lightbox .prev{left:.5rem;top:50%;transform:translateY(-50%)}
+.lightbox .next{right:.5rem;top:50%;transform:translateY(-50%)}
+.lightbox .x:hover,.lightbox .nav-btn:hover{background:rgba(255,255,255,.25)}
+body.noscroll{overflow:hidden}
+
+/* ── about ─────────────────────────────────────────────────────────────── */
+.about .wrap{display:grid;gap:1.5rem}
+.about .portrait{aspect-ratio:1;border-radius:50%;width:min(60%,260px);overflow:hidden;background:var(--accent-soft);box-shadow:var(--shadow)}
+.about .portrait img{width:100%;height:100%;object-fit:cover}
+.creds{list-style:none;padding:0;margin:1rem 0 0;display:flex;flex-wrap:wrap;gap:.5rem}
+.creds li{font-size:.85rem;background:var(--surface);border:1px solid var(--line);padding:.35rem .7rem;border-radius:999px}
+
+/* ── reviews ───────────────────────────────────────────────────────────── */
+.reviews{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.quotes{display:grid;gap:1rem;margin-top:1.5rem}
+.quotes blockquote{margin:0;padding:1.25rem;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;gap:.75rem}
+.quotes blockquote p{margin:0;font-family:var(--serif);font-size:1.05rem;line-height:1.5}
+.quotes footer{font-size:.85rem;color:var(--muted)}
+.stars{color:var(--accent-ink);letter-spacing:.1em;font-size:.9rem}
+
+/* ── location / hours ──────────────────────────────────────────────────── */
+.where .wrap{display:grid;gap:2rem}
+.addr{font-style:normal;line-height:1.6}
+.addr a{font-weight:600}
+.hours{width:100%;border-collapse:collapse;margin-top:.5rem}
+.hours th,.hours td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line);font-weight:400}
+.hours th{width:5.5rem;color:var(--muted)}
+.hours tr.today th,.hours tr.today td{font-weight:600;color:var(--accent-ink);background:var(--accent-soft)}
+.hours tr.today th::after{content:" · today";font-weight:400;font-size:.8rem}
+.contactlist{list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:.4rem}
+.parking{margin-top:.75rem;font-size:.95rem}
+.hours-h{font-family:var(--serif);font-size:1.35rem;font-weight:500}
+.hours-note{font-size:.85rem;color:var(--muted);margin-top:.75rem}
+.stars{display:inline-block}
+
+/* ── quote form ────────────────────────────────────────────────────────── */
+.quote form{display:grid;gap:1rem;margin-top:1.25rem;max-width:560px}
+.quote label{display:grid;gap:.3rem;font-weight:600;font-size:.95rem}
+.quote label span.req{color:var(--accent-ink)}
+.quote input,.quote select,.quote textarea{font:inherit;padding:.7rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:48px}
+.quote textarea{min-height:120px;resize:vertical}
+.quote .hint{font-size:.85rem;color:var(--muted);margin:0}
+
+/* ── footer cta / colophon ─────────────────────────────────────────────── */
+.final{background:var(--ink);color:#fff;text-align:center;padding:3.5rem 0}
+.final h2{color:#fff}
+.final p{color:rgba(255,255,255,.75)}
+.final .btn-book{background:#fff;color:var(--ink);box-shadow:none}
+.final .btn-book:hover{filter:none;background:var(--accent-soft)}
+.foot{padding:1.5rem 0 2rem;font-size:.85rem;color:var(--muted)}
+.foot .row{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center;justify-content:space-between}
+.foot a{color:inherit}
+.colophon{margin-top:1rem;font-size:.75rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.35rem .9rem;align-items:center}
+.badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;border:1px solid var(--line);font-weight:600;letter-spacing:.04em}
+.badge.pass{color:#1f6b3a;border-color:#8fcaa4;background:#e9f7ee}
+.badge.fail{color:#8a1c1c;border-color:#e2a0a0;background:#fbeaea}
+.badge.preview{color:#7a5200;border-color:#e6c774;background:#fff6dc}
+details.tests{margin-top:.5rem;font-size:.75rem}
+details.tests summary{cursor:pointer;color:var(--muted)}
+details.tests ol{margin:.5rem 0 0;padding-left:1.25rem;columns:1}
+details.tests li.fail{color:#8a1c1c;font-weight:600}
+
+/* ── sticky mobile book bar ────────────────────────────────────────────── */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;height:var(--barh);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;align-items:center;padding:0 1rem;gap:.75rem;padding-bottom:env(safe-area-inset-bottom)}
+.bar .btn-book{flex:1}
+.bar .btn-ghost{min-width:48px;padding:.6rem .9rem}
+
+/* ── desktop ───────────────────────────────────────────────────────────── */
+@media(min-width:760px){
+  body{padding-bottom:0}
+  .bar{display:none}
+  .nav,.top .btn-book{display:inline-flex}
+  .section{padding:4.5rem 0}
+  .hero{padding:4rem 0 3rem}
+  .hero .wrap{grid-template-columns:1.1fr .9fr;align-items:center;gap:3rem}
+  .grid{grid-template-columns:repeat(4,1fr);gap:.8rem}
+  .grid .tile.featured{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+  .about .wrap{grid-template-columns:280px 1fr;align-items:start;gap:3rem}
+  .about .portrait{width:100%}
+  .quotes{grid-template-columns:repeat(3,1fr)}
+  .where .wrap{grid-template-columns:1fr 1fr}
+  .svc{gap:.5rem}
+  .svc a,.svc .row{grid-template-columns:1fr auto;padding:1rem 1.25rem}
+  details.tests ol{columns:2}
+}
+@media(prefers-reduced-motion:reduce){.grid .tile img{transition:none}.grid .tile:hover img{transform:none}}
+</style>
+</head>
+<body id="top" data-build="__BUILD_MODE__">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="wordmark" href="#top" aria-label="__BUSINESS_NAME__ home">__WORDMARK__</a>
+    <nav class="nav" aria-label="Sections">__NAV_LINKS__</nav>
+    <a class="btn btn-book" href="__BOOKING_URL__" __BOOKING_TARGET__ data-cta="nav">Book</a>
+  </div>
+</header>
+
+<main id="main">
+__HERO__
+__SERVICES__
+__GALLERY__
+__ABOUT__
+__REVIEWS__
+__WHERE__
+__QUOTE__
+<section class="final" id="book">
+  <div class="wrap">
+    <h2>Ready when you are.</h2>
+    <p>__FINAL_LINE__</p>
+    <a class="btn btn-book" href="__BOOKING_URL__" __BOOKING_TARGET__ data-cta="final">Book an appointment</a>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="row">
+      <span>© <span id="year">__BUILD_YEAR__</span> __BUSINESS_NAME__ · __CITY_STATE__</span>
+      <span>__FOOTER_LINKS__</span>
+    </div>
+    <div class="colophon" id="colophon">
+      <span class="badge" id="test-summary" aria-live="polite">tests: running…</span>
+      <span>build <code id="build-sha">__BUILD_SHA__</code> · __BUILD_DATE__</span>
+      <span id="env-line"></span>
+      __CREDIT__
+    </div>
+    <details class="tests"><summary>self-test report</summary><ol id="test-report"></ol></details>
+  </div>
+</footer>
+
+<div class="bar" id="bar">
+  <a class="btn btn-book" href="__BOOKING_URL__" __BOOKING_TARGET__ data-cta="bar">Book now</a>
+  <a class="btn btn-ghost" href="tel:__PHONE_E164__" aria-label="Call __STYLIST_NAME__">Call</a>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+  <button class="x" type="button" aria-label="Close photo viewer">×</button>
+  <button class="nav-btn prev" type="button" aria-label="Previous photo">‹</button>
+  <figure class="lb-fig"><img id="lb-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><figcaption id="lb-cap"></figcaption></figure>
+  <button class="nav-btn next" type="button" aria-label="Next photo">›</button>
+</div>
+
+<script type="application/json" id="site-content">__CONTENT_JSON__</script>
+<script>
+(function(){
+"use strict";
+var CONTENT = JSON.parse(document.getElementById("site-content").textContent);
+var BUILD_MODE = document.body.getAttribute("data-build"); // "preview" | "release"
+var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var $ = function(s, r){ return (r||document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+
+/* ── hours: highlight today ─────────────────────────────────────────── */
+var DAYS = ["sun","mon","tue","wed","thu","fri","sat"];
+function markToday(day){
+  $$(".hours tr").forEach(function(tr){ tr.classList.toggle("today", tr.getAttribute("data-day") === DAYS[day]); });
+}
+markToday(new Date().getDay());
+
+/* ── lightbox (~40 lines, no library) ───────────────────────────────── */
+var lb = $("#lightbox"), lbImg = $("#lb-img"), lbCap = $("#lb-cap");
+var tiles = $$(".grid .tile"), current = -1, opener = null;
+function show(i){
+  if (!tiles.length) return;
+  current = (i + tiles.length) % tiles.length;
+  var img = $("img", tiles[current]);
+  lbImg.src = img.getAttribute("data-full") || img.currentSrc || img.src;
+  lbImg.alt = img.alt; lbCap.textContent = img.alt;
+}
+function openLb(i, trigger){
+  opener = trigger || document.activeElement;
+  show(i); lb.hidden = false; lb.classList.add("open"); document.body.classList.add("noscroll");
+  $(".x", lb).focus();
+}
+function closeLb(){
+  lb.classList.remove("open"); lb.hidden = true; document.body.classList.remove("noscroll");
+  lbImg.src = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+  if (opener && opener.focus) opener.focus();
+}
+tiles.forEach(function(t, i){ t.addEventListener("click", function(){ openLb(i, t); }); });
+$(".x", lb).addEventListener("click", closeLb);
+$(".prev", lb).addEventListener("click", function(){ show(current - 1); });
+$(".next", lb).addEventListener("click", function(){ show(current + 1); });
+lb.addEventListener("click", function(e){ if (e.target === lb) closeLb(); });
+document.addEventListener("keydown", function(e){
+  if (lb.hidden) return;
+  if (e.key === "Escape") closeLb();
+  else if (e.key === "ArrowLeft") show(current - 1);
+  else if (e.key === "ArrowRight") show(current + 1);
+  else if (e.key === "Tab") { // trap focus inside the dialog
+    var f = $$("button", lb), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+    else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+  }
+});
+
+/* ── quote form: mailto with prefilled subject/body (zero infrastructure) ── */
+function buildMailto(fields){
+  var to = CONTENT.contact.email;
+  var subject = "Makeup quote request — " + (fields.event_date || "date TBD");
+  var lines = [];
+  Object.keys(fields).forEach(function(k){ lines.push(k.replace(/_/g, " ") + ": " + (fields[k] || "—")); });
+  lines.push("", "Sent from " + location.href.split("#")[0]);
+  return "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(lines.join("\n"));
+}
+var qf = $("#quote-form");
+function quoteHref(){
+  var fields = {};
+  $$("[name]", qf).forEach(function(el){ fields[el.name] = el.value.trim(); });
+  return buildMailto(fields);
+}
+if (qf && qf.getAttribute("data-mode") === "mailto") {
+  qf.addEventListener("submit", function(e){ e.preventDefault(); location.href = quoteHref(); });
+  window.__quoteHref = quoteHref; // L2 oracle reads this: headless Chromium aborts mailto: navigations silently
+}
+
+/* ── booking embed (opt-in, lazy: only on first tap, never on load) ─── */
+var snippet = CONTENT.booking.mode === "embed" ? CONTENT.booking.embed_snippet : null;
+if (snippet) {
+  var mounted = false;
+  $$("a[data-cta]").forEach(function(a){
+    a.addEventListener("click", function(e){
+      if (mounted) return; mounted = true; e.preventDefault();
+      var host = document.createElement("div"); host.id = "booking-embed"; host.style.margin = "2rem 0";
+      var tpl = document.createElement("template"); tpl.innerHTML = snippet;
+      var frag = tpl.content;
+      // Inline <script> won't execute via innerHTML; clone them so the vendor loader runs.
+      $$("script", frag).forEach(function(s){ var n = document.createElement("script"); if (s.src) n.src = s.src; else n.textContent = s.textContent; s.parentNode.replaceChild(n, s); });
+      host.appendChild(frag);
+      $("#book .wrap").appendChild(host);
+      $("#book").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" });
+    });
+  });
+}
+
+/* ── self-test suite ─────────────────────────────────────────────────── */
+var PLACEHOLDERS = ["CLIENT_NAME", "CLIENT_BUSINESS", "hello@example.com", "example.com/book", "(317) 555-0100", "+13175550100"];
+function hostOf(u){ try { return new URL(u, location.href).host; } catch (e) { return ""; } }
+function allowedHosts(){
+  var a = [];
+  if (CONTENT.booking.mode === "embed") a.push(hostOf(CONTENT.booking.url));
+  if (CONTENT.flags.instagram_embed) a.push("www.instagram.com", "instagram.com");
+  return a;
+}
+function resourceUrls(){
+  // Attributes that cause a network request on load. <a href> is navigation the visitor chooses, not a fetch.
+  var urls = [];
+  $$("[src],[srcset],[poster],link[href],form[action]").forEach(function(el){
+    if (el.tagName === "LINK" && /^(canonical|alternate|me|license|author)$/i.test(el.getAttribute("rel") || "")) return; // metadata, not a fetch
+    ["src", "poster", "href", "action"].forEach(function(at){ var v = el.getAttribute(at); if (v && el.tagName !== "A") urls.push(v); });
+    var ss = el.getAttribute("srcset"); if (ss) ss.split(",").forEach(function(c){ urls.push(c.trim().split(/\s+/)[0]); });
+  });
+  var css = ""; $$("style").forEach(function(s){ css += s.textContent; });
+  (css.match(/url\(\s*['"]?([^'")]+)/g) || []).forEach(function(m){ urls.push(m.replace(/url\(\s*['"]?/, "")); });
+  return urls.filter(function(u){ return !/^(data:|mailto:|tel:|#|blob:)/.test(u); });
+}
+function runTests(){
+  var results = [];
+  function t(name, pass, detail){ results.push({ name: name, pass: !!pass, detail: detail || "" }); }
+  function skip(name, why){ results.push({ name: name, pass: true, skipped: true, detail: why }); }
+  var errors = [];
+  try {
+    // 1. required sections present and non-empty according to content.json
+    var want = ["hero", "services", "gallery", "about", "where"];
+    if ((CONTENT.reviews || []).length) want.push("reviews");
+    if (CONTENT.quote_form && CONTENT.quote_form.enabled && CONTENT.quote_form.mode !== "none") want.push("quote");
+    want.forEach(function(id){ var el = document.getElementById(id); t("section #" + id + " present and non-empty", el && el.textContent.trim().length > 20, el ? "" : "missing"); });
+    if (!(CONTENT.reviews || []).length) t("no empty reviews section", !document.getElementById("reviews"));
+
+    // 2. one CTA: every Book link points at booking.url; exactly one primary
+    var ctas = $$("a[data-cta]"), hrefs = {};
+    ctas.forEach(function(a){ hrefs[a.getAttribute("href")] = 1; });
+    t("all Book CTAs share one href equal to booking.url", ctas.length >= 3 && Object.keys(hrefs).length === 1 && hrefs[CONTENT.booking.url] === 1, JSON.stringify(Object.keys(hrefs)));
+    t("exactly one primary CTA (hero)", $$('a[data-cta="primary"]').length === 1);
+    var bookable = $$(".svc a[data-book]"), nonbook = $$(".svc a[data-quote]");
+    t("bookable services link to booking.url", bookable.length > 0 && bookable.every(function(a){ return a.getAttribute("href") === CONTENT.booking.url; }), bookable.length + " rows");
+    t("quoted services link to #quote", nonbook.every(function(a){ return a.getAttribute("href") === "#quote"; }), nonbook.length + " rows");
+
+    // 3. network allowlist (I3 / P3)
+    var allow = allowedHosts(), bad = resourceUrls().filter(function(u){ var h = hostOf(u); return h && h !== location.host && allow.indexOf(h) < 0; });
+    // From file:// location.host is "" so any absolute host is foreign — exactly the strictest reading.
+    t("network allowlist: no resource loads outside {self" + (allow.length ? ", " + allow.join(", ") : "") + "}", bad.length === 0, bad.slice(0, 3).join(" "));
+    t("no <link rel=stylesheet>, no external <script src>", $$("link[rel=stylesheet],script[src]").length === 0);
+
+    // 4. accessibility contracts
+    var imgs = $$("img").filter(function(i){ return i.id !== "lb-img"; });
+    t("every <img> has alt text", imgs.length > 0 && imgs.every(function(i){ return i.hasAttribute("alt") && i.alt.trim().length > 0; }), imgs.filter(function(i){ return !i.alt; }).length + " missing");
+    var ctrls = $$("input,select,textarea").filter(function(c){ return c.type !== "hidden"; });
+    t("every form control has a label", ctrls.every(function(c){ return c.id && $('label[for="' + c.id + '"]') || c.closest("label"); }), ctrls.length + " controls");
+    t("exactly one <h1>", $$("h1").length === 1);
+    t("heading levels do not skip", (function(){ var last = 1; return $$("h1,h2,h3").every(function(h){ var n = +h.tagName[1]; var ok = n <= last + 1; last = n; return ok; }); })());
+    t("lang attribute set", document.documentElement.lang === "en");
+
+    // 5. placeholders — enforced in release builds only, reported honestly in preview
+    var body = document.documentElement.outerHTML.replace(/<script type="application\/json"[\s\S]*?<\/script>/, "").replace(/<script>[\s\S]*<\/script>/, "");
+    var found = PLACEHOLDERS.filter(function(p){ return body.indexOf(p) >= 0; });
+    if (BUILD_MODE === "release") t("no placeholder strings remain (GATE-1)", found.length === 0, found.join(", "));
+    else skip("no placeholder strings remain (GATE-1)", "preview build — " + found.length + " placeholder(s) present by design");
+
+    // 6. hours highlight matches today
+    var today = $(".hours tr.today");
+    t("hours: today's row highlighted matches Date().getDay()", today && today.getAttribute("data-day") === DAYS[new Date().getDay()]);
+    t("hours: 7 rows rendered in content.json order", $$(".hours tr").map(function(r){ return r.getAttribute("data-day"); }).join() === "mon,tue,wed,thu,fri,sat,sun");
+
+    // 7. lightbox behaviour (hermetic: restores focus and scroll)
+    if (tiles.length) {
+      var y0 = window.scrollY, act0 = document.activeElement;
+      openLb(1, tiles[1]);
+      t("lightbox opens on tile click and shows that tile's image", !lb.hidden && lb.classList.contains("open") && lbImg.alt === $("img", tiles[1]).alt);
+      t("lightbox: focus moves into dialog", lb.contains(document.activeElement));
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      t("lightbox closes on Escape and returns focus to the tile", lb.hidden && document.activeElement === tiles[1]);
+      t("lightbox: body scroll lock released", !document.body.classList.contains("noscroll"));
+      openLb(0, tiles[0]); $(".next", lb).click();
+      t("lightbox: next advances to second photo", lbImg.alt === $("img", tiles[1]).alt); closeLb();
+      if (act0 && act0 !== document.body && act0.focus) act0.focus(); else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      t("suite is hermetic: no focus ring left on a gallery tile", document.activeElement === document.body || !document.activeElement.classList.contains("tile"));
+      try { window.scrollTo(0, y0); } catch (e) {}
+      t("suite is hermetic: scroll position unchanged", Math.abs(window.scrollY - y0) < 2);
+    }
+
+    // 8. quote form → mailto
+    if (qf) {
+      var m = buildMailto({ event_date: "2026-10-03", event_type: "Wedding", party_size: "6", location: "Avon, IN", message: "hi" });
+      var q = m.split("?")[1] || "";
+      t("mailto quote: addressed to contact.email with event date in subject", m.indexOf("mailto:" + encodeURIComponent(CONTENT.contact.email)) === 0 && decodeURIComponent(q).indexOf("2026-10-03") > 0);
+      t("mailto quote: every field appears in the body", ["event date: 2026-10-03", "event type: Wedding", "party size: 6", "location: Avon, IN", "message: hi"].every(function(s){ return decodeURIComponent(q).indexOf(s) > 0; }));
+      t("quote form carries required markers", $$("[required]", qf).length >= 2);
+    }
+
+    // 9. structured data ↔ visible NAP consistency
+    var ld = null; try { ld = JSON.parse($('script[type="application/ld+json"]').textContent); } catch (e) {}
+    t("JSON-LD parses", !!ld);
+    if (ld) {
+      var biz = Array.isArray(ld["@graph"]) ? ld["@graph"][0] : ld;
+      t("JSON-LD @type is HairSalon or BeautySalon (one, not both)", biz["@type"] === "HairSalon" || biz["@type"] === "BeautySalon", biz["@type"]);
+      t("JSON-LD telephone matches tel: link", biz.telephone === CONTENT.contact.phone && !!$('a[href="tel:' + CONTENT.contact.phone + '"]'));
+      var addrText = ($(".addr") || {}).textContent || "";
+      t("JSON-LD street/postal match footer address", addrText.indexOf(biz.address.streetAddress) >= 0 && addrText.indexOf(biz.address.postalCode) >= 0);
+      t("JSON-LD openingHoursSpecification covers every open day", (function(){ var open = Object.keys(CONTENT.location.hours).filter(function(d){ return !/closed/i.test(CONTENT.location.hours[d]); }); var spec = (biz.openingHoursSpecification || []).length; return spec === open.filter(function(d){ return /\d/.test(CONTENT.location.hours[d]); }).length; })());
+    }
+
+    // 10. motion & layout contracts
+    var css = $$("style").map(function(s){ return s.textContent; }).join("");
+    t("prefers-reduced-motion honored in CSS", (css.match(/prefers-reduced-motion/g) || []).length >= 2);
+    t("sticky mobile Book bar exists with the primary href", !!$("#bar a[data-cta]") && $("#bar a[data-cta]").getAttribute("href") === CONTENT.booking.url);
+    t("gallery images declare width/height (CLS guard)", $$(".grid img").every(function(i){ return i.getAttribute("width") && i.getAttribute("height"); }));
+    t("gallery images lazy-load", $$(".grid img").every(function(i){ return i.getAttribute("loading") === "lazy"; }));
+    t("build sha present in colophon", /^[0-9a-f]{12}$/.test(($("#build-sha") || {}).textContent || ""));
+    t("no analytics script when flags.analytics = none", CONTENT.flags.analytics !== "none" || $$("script").filter(function(s){ return !s.type || /javascript|module/.test(s.type); }).length === 1);
+  } catch (e) { errors.push(String(e && e.stack || e)); }
+  var passed = results.filter(function(r){ return r.pass; }).length, skipped = results.filter(function(r){ return r.skipped; }).length;
+  return { passed: passed, total: results.length, skipped: skipped, results: results, errors: errors };
+}
+window.__runTests = runTests;
+window.__state = function(){ return { lightboxOpen: !lb.hidden, scrollY: window.scrollY, today: ($(".hours tr.today") || {}).getAttribute && $(".hours tr.today").getAttribute("data-day") }; };
+
+function report(){
+  var res = runTests(), badge = $("#test-summary"), list = $("#test-report");
+  var ok = res.passed === res.total && !res.errors.length;
+  badge.textContent = (ok ? "self-tests PASS " : "self-tests FAIL ") + res.passed + "/" + res.total + (res.skipped ? " (" + res.skipped + " skipped)" : "");
+  badge.className = "badge " + (ok ? (BUILD_MODE === "release" ? "pass" : "preview") : "fail");
+  if (BUILD_MODE !== "release" && ok) badge.textContent += " · PREVIEW";
+  res.results.forEach(function(r){ var li = document.createElement("li"); li.className = r.pass ? (r.skipped ? "skip" : "pass") : "fail"; li.textContent = (r.skipped ? "SKIP " : r.pass ? "PASS " : "FAIL ") + r.name + (r.detail ? " — " + r.detail : ""); list.appendChild(li); });
+  res.errors.forEach(function(e){ var li = document.createElement("li"); li.className = "fail"; li.textContent = "HARNESS ERROR " + e; list.appendChild(li); });
+  $("#env-line").textContent = "env: " + (REDUCED ? "reduced-motion " : "") + (location.protocol.replace(":", "")) + " " + Math.round(window.innerWidth) + "px";
+  return res;
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", report); else report();
+})();
+</script>
+</body>
+</html>

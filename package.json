@@ -1,0 +1,22 @@
+{
+  "name": "stylist-site",
+  "version": "0.1.0",
+  "description": "Single-file marketing site for a solo hairstylist + makeup artist; rented booking layer.",
+  "scripts": {
+    "build": "python3 build.py",
+    "build:release": "python3 build.py --release",
+    "build:preview": "python3 build.py --inline preview.html",
+    "verify": "node verify/check-constraints.mjs && node verify/verify.js && node verify/verify-visual.js && bash verify/lighthouse.sh",
+    "verify:l0": "node verify/check-constraints.mjs",
+    "verify:l1": "node verify/verify.js",
+    "verify:l2": "node verify/verify-visual.js",
+    "verify:l3": "bash verify/lighthouse.sh"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "jsdom": "^30.0.1",
+    "lighthouse": "^13.4.1",
+    "playwright": "^1.56.0"
+  },
+  "private": true
+}

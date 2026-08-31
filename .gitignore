@@ -1,0 +1,13 @@
+node_modules/
+verify/shots/
+verify/lighthouse-mobile.json
+__pycache__/
+.pytest_cache/
+# real client content never enters history before GATE-1 (I4)
+# content.json is committed only after the gate; until then content.example.json is the input
+MANIFEST.json
+verify/visual/current-*.png
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+mutants/
