@@ -33,64 +33,70 @@ PLACEHOLDERS = ["CLIENT_NAME", "CLIENT_BUSINESS", "hello@example.com", "example.
 
 def friendly(err):
     """Turn a jsonschema error into a one-line sentence naming the field."""
-    where = ".".join(str(p) for p in err.absolute_path) or "(top level)"
-    msg = err.message
+    where = ".".join(str(part) for part in err.absolute_path) or "(top level)"
+    return f"  • {where}: {friendly_message(err)}"
+
+
+PATTERN_HINTS = {
+    "phone": "phone must look like +13175550100 (country code, digits only)",
+    "zip": "ZIP must be 5 digits",
+    "state": "state must be the 2-letter code, e.g. IN",
+    "author": "review author must be first name + last initial, e.g. Jessica L.",
+    "date": "date must be YYYY-MM, e.g. 2026-05",
+    "src": "image paths must look like img/name.webp",
+}
+
+
+def friendly_message(err):
+    """One flat early-return per validator kind (Ajami 2019: flat beats nested)."""
     if err.validator == "additionalProperties":
-        msg = "there's a field here the site doesn't know about — check spelling: " + msg
-    elif err.validator == "required":
-        msg = "missing a required field: " + msg
-    elif err.validator == "pattern":
-        hints = {
-            "phone": "phone must look like +13175550100 (country code, digits only)",
-            "zip": "ZIP must be 5 digits",
-            "state": "state must be the 2-letter code, e.g. IN",
-            "author": "review author must be first name + last initial, e.g. Jessica L.",
-            "date": "date must be YYYY-MM, e.g. 2026-05",
-            "src": "image paths must look like img/name.webp",
-        }
-        last = str(err.absolute_path[-1]) if err.absolute_path else ""
-        msg = hints.get(last, msg)
-    elif err.validator == "minItems":
-        msg = f"needs at least {err.validator_value} entries, has {len(err.instance)}"
-    elif err.validator in ("maxLength", "minLength"):
-        val = str(err.instance)
-        short = val if len(val) <= 40 else val[:37] + "..."
-        limit = err.validator_value
-        msg = (f"'{short}' is too long — max {limit} characters, it's {len(val)}" if err.validator == "maxLength"
-               else f"'{short}' is too short — needs at least {limit} characters")
-    return f"  • {where}: {msg}"
+        return "there's a field here the site doesn't know about — check spelling: " + err.message
+    if err.validator == "required":
+        return "missing a required field: " + err.message
+    if err.validator == "pattern":
+        last_field = str(err.absolute_path[-1]) if err.absolute_path else ""
+        return PATTERN_HINTS.get(last_field, err.message)
+    if err.validator == "minItems":
+        return f"needs at least {err.validator_value} entries, has {len(err.instance)}"
+    if err.validator in ("maxLength", "minLength"):
+        value = str(err.instance)
+        shown = value if len(value) <= 40 else value[:37] + "..."
+        if err.validator == "maxLength":
+            return f"'{shown}' is too long — max {err.validator_value} characters, it's {len(value)}"
+        return f"'{shown}' is too short — needs at least {err.validator_value} characters"
+    return err.message
 
 
-def cross_field_rules(c, allow_placeholders):
-    errs = []
-    g = c.get("gallery", [])
-    if sum(1 for x in g if x.get("featured")) < 3:
-        errs.append("  • gallery: mark at least 3 photos as featured: true")
+def cross_field_rules(content, allow_placeholders):
+    problems = []
+    gallery = content.get("gallery", [])
+    if sum(1 for photo in gallery if photo.get("featured")) < 3:
+        problems.append("  • gallery: mark at least 3 photos as featured: true")
     # alt text (min 8 chars) and gallery length (min 6) are enforced by the schema.
-    for i, s in enumerate(c.get("services", [])):
-        if s.get("from_price") is None and not s.get("price_display"):
-            errs.append(f"  • services[{i}] ({s.get('name')}): give a from_price or a price_display like 'consultation'")
-    b = c.get("booking", {})
-    if b.get("mode") == "link":  # https is enforced by the schema; the vendor domain is not
-        u = urlparse(b.get("url", ""))
-        hosts = VENDOR_HOSTS.get(b.get("vendor"))
-        if hosts and not any(u.netloc == h or u.netloc.endswith("." + h) for h in hosts):
-            errs.append(f"  • booking.url should be on the {b.get('vendor')} domain ({', '.join(hosts)}), got {u.netloc}")
-    if b.get("mode") == "embed" and not b.get("embed_snippet"):
-        errs.append("  • booking.mode is 'embed' but embed_snippet is empty — paste the vendor's embed code or switch mode to 'link'")
+    for index, service in enumerate(content.get("services", [])):
+        if service.get("from_price") is None and not service.get("price_display"):
+            problems.append(f"  • services[{index}] ({service.get('name')}): give a from_price or a price_display like 'consultation'")
+    booking = content.get("booking", {})
+    if booking.get("mode") == "link":  # https is enforced by the schema; the vendor domain is not
+        booking_url = urlparse(booking.get("url", ""))
+        vendor_hosts = VENDOR_HOSTS.get(booking.get("vendor"))
+        if vendor_hosts and not any(booking_url.netloc == host or booking_url.netloc.endswith("." + host) for host in vendor_hosts):
+            problems.append(f"  • booking.url should be on the {booking.get('vendor')} domain ({', '.join(vendor_hosts)}), got {booking_url.netloc}")
+    if booking.get("mode") == "embed" and not booking.get("embed_snippet"):
+        problems.append("  • booking.mode is 'embed' but embed_snippet is empty — paste the vendor'service embed code or switch mode to 'link'")
     # seo.description 70–155 and phone E.164 are enforced by the schema (minLength/maxLength, pattern).
-    q = c.get("quote_form", {})
-    if q.get("enabled") and q.get("mode") == "formspree" and not q.get("endpoint"):
-        errs.append("  • quote_form.mode is 'formspree' but endpoint is empty")
-    f = c.get("flags", {})
-    if f.get("analytics", "none") != "none" and not f.get("analytics_id"):
-        errs.append("  • flags.analytics is set but analytics_id is empty")
+    quote_form = content.get("quote_form", {})
+    if quote_form.get("enabled") and quote_form.get("mode") == "formspree" and not quote_form.get("endpoint"):
+        problems.append("  • quote_form.mode is 'formspree' but endpoint is empty")
+    flags = content.get("flags", {})
+    if flags.get("analytics", "none") != "none" and not flags.get("analytics_id"):
+        problems.append("  • flags.analytics is set but analytics_id is empty")
     if not allow_placeholders:
-        blob = json.dumps(c)
-        hits = [p for p in PLACEHOLDERS if p in blob]
-        if hits:
-            errs.append("  • placeholder text is still present: " + ", ".join(hits) + " (GATE-1: real content required)")
-    return errs
+        serialized = json.dumps(content)
+        leftover_placeholders = [p for p in PLACEHOLDERS if p in serialized]
+        if leftover_placeholders:
+            problems.append("  • placeholder text is still present: " + ", ".join(leftover_placeholders) + " (GATE-1: real content required)")
+    return problems
 
 
 def validate(path, allow_placeholders=True):
@@ -102,10 +108,10 @@ def validate(path, allow_placeholders=True):
     except json.JSONDecodeError as e:
         return [f"  • {path} isn't valid JSON: line {e.lineno}, column {e.colno} — {e.msg}. "
                 "Usually a missing comma or quote mark near there."], None
-    v = jsonschema.Draft7Validator(schema, format_checker=jsonschema.FormatChecker())
-    errs = [friendly(e) for e in sorted(v.iter_errors(content), key=lambda e: list(e.absolute_path))]
-    errs += cross_field_rules(content, allow_placeholders)
-    return errs, content
+    validator = jsonschema.Draft7Validator(schema, format_checker=jsonschema.FormatChecker())
+    problems = [friendly(e) for e in sorted(validator.iter_errors(content), key=lambda e: list(e.absolute_path))]
+    problems += cross_field_rules(content, allow_placeholders)
+    return problems, content
 
 
 def main(argv):
@@ -115,10 +121,10 @@ def main(argv):
     quiet = "--quiet" in argv
     strict = "--no-placeholders" in argv
     path = argv[1]
-    errs, _ = validate(path, allow_placeholders=not strict)
-    if errs:
-        print(f"content.json has {len(errs)} problem(s):")
-        print("\n".join(errs))
+    problems, _ = validate(path, allow_placeholders=not strict)
+    if problems:
+        print(f"content.json has {len(problems)} problem(s):")
+        print("\n".join(problems))
         return 1
     if not quiet:
         print(f"{path}: valid")

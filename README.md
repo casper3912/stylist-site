@@ -44,7 +44,7 @@ Second pass ran the owner's `personalAgentLoopTools` skills against the site (`v
 | Determinism | two builds, identical inputs | identical `index.html` sha and manifest |
 | EXIF | source with GPS + source with Orientation=6 | output: no EXIF, correctly rotated |
 
-Screenshots in `verify/shots/`. Gaps between layers are logged in `docs/oracle_gap_ledger.md` (17 entries, 2 found only by eye, 9 found only by the agentloop skills).
+**Readability is a gated property** (from the owner's `code-readability-evidence` project): `verify/readability_surrogates_py.py` ports its Java surrogate checker to Python AST, the tier-1 refactor took wide-scope naming flags 35→0, max per-function vocabulary 103→50, nesting 5→3, def-use span −33% (McCabe, the negative control, +6%), and CI gates against `verify/readability-baseline.json`. The code-writing standard is the short lever list in `CONTRIBUTING.md`. Screenshots in `verify/shots/`. Gaps between layers are logged in `docs/oracle_gap_ledger.md` (17 entries, 2 found only by eye, 9 found only by the agentloop skills).
 
 ## Deviations from the handoff (all additive, all flagged)
 

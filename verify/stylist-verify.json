@@ -3,6 +3,7 @@
   {"name": "build",              "run": "python3 build.py --inline preview.html"},
   {"name": "python-gate",        "run": "python3 {tools}/agent-testing-toolkit/scripts/agtest.py gate --path ."},
   {"name": "invariants-L0",      "run": "node verify/check-constraints.mjs"},
+  {"name": "readability-gate",   "run": "python3 verify/readability_surrogates_py.py --baseline check verify/readability-baseline.json build.py validate_content.py verify/readability_surrogates_py.py make_placeholders.py"},
   {"name": "markup",             "run": "python3 {tools}/markup-lint/scripts/markuplint.py page index.html"},
   {"name": "hostile-viewer",     "run": "python3 {tools}/sandbox-probe/scripts/sandboxprobe.py probe index.html"},
   {"name": "jsdom-L1",           "run": "node verify/verify.js"},

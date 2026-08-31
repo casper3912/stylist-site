@@ -60,6 +60,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Oracle L0 — invariants (check-constraints)
         run: node verify/check-constraints.mjs
+      - name: Readability gate (code-readability-evidence surrogates vs baseline)
+        run: |
+          python3 verify/readability_surrogates_py.py --baseline check verify/readability-baseline.json \
+            build.py validate_content.py verify/readability_surrogates_py.py make_placeholders.py
       - name: Oracle L1 — jsdom (embedded suite + structural)
         run: node verify/verify.js
       - name: Oracle L2 — Playwright/Chromium (layout, network, axe)

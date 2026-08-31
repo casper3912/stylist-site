@@ -103,7 +103,7 @@ p{margin:0 0 1rem}
 .lightbox{position:fixed;inset:0;z-index:60;display:none;background:rgba(20,14,16,.92);align-items:center;justify-content:center;padding:1rem}
 .lightbox.open{display:flex}
 .lightbox img{max-width:min(100%,1100px);max-height:calc(100vh - 6rem);width:auto;height:auto;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.lb-fig{margin:0}
+.lightbox-fig{margin:0}
 .lightbox figcaption{position:absolute;left:0;right:0;bottom:1rem;text-align:center;color:#fff;font-size:.9rem;padding:0 4rem}
 .lightbox .x,.lightbox .nav-btn{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;width:44px;height:44px;border-radius:50%;font-size:1.4rem;cursor:pointer;display:grid;place-items:center}
 .lightbox .x{top:.75rem;right:.75rem}
@@ -290,12 +290,12 @@ details.tests li.fail{color:#8a1c1c;font-weight:600}
 <footer class="foot">
   <div class="wrap">
     <div class="row">
-      <span>© <span id="year">2026</span> CLIENT_BUSINESS · Avon, IN</span>
+      <span>© <span id="year">2023</span> CLIENT_BUSINESS · Avon, IN</span>
       <span><a href="#services">Services</a> · <a href="#gallery">Work</a> · <a href="#about">About</a> · <a href="#reviews">Reviews</a> · <a href="#where">Find me</a> · <a href="#quote">Bridal quotes</a></span>
     </div>
     <div class="colophon" id="colophon">
       <span class="badge" id="inline-note">emailable preview — images inlined</span> <span class="badge" id="test-summary" aria-live="polite">tests: running…</span>
-      <span>build <code id="build-sha">f7c01b5a61f7</code> · 2026-08-31</span>
+      <span>build <code id="build-sha">bfdd2e700b69</code> · 2023-11-14</span>
       <span id="env-line"></span>
 
     </div>
@@ -311,7 +311,7 @@ details.tests li.fail{color:#8a1c1c;font-weight:600}
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
   <button class="x" type="button" aria-label="Close photo viewer">×</button>
   <button class="nav-btn prev" type="button" aria-label="Previous photo">‹</button>
-  <figure class="lb-fig"><img id="lb-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><figcaption id="lb-cap"></figcaption></figure>
+  <figure class="lightbox-fig"><img id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><figcaption id="lightbox-cap"></figcaption></figure>
   <button class="nav-btn next" type="button" aria-label="Next photo">›</button>
 </div>
 
@@ -333,37 +333,37 @@ function markToday(day){
 markToday(new Date().getDay());
 
 /* ── lightbox (~40 lines, no library) ───────────────────────────────── */
-var lb = $("#lightbox"), lbImg = $("#lb-img"), lbCap = $("#lb-cap");
-var tiles = $$(".grid .tile"), current = -1, opener = null;
+var lightbox = $("#lightbox"), lightboxImage = $("#lightbox-img"), lightboxCaption = $("#lightbox-cap");
+var tiles = $$(".grid .tile"), current = -1, openerTile = null;
 function show(i){
   if (!tiles.length) return;
   current = (i + tiles.length) % tiles.length;
   var img = $("img", tiles[current]);
-  lbImg.src = img.getAttribute("data-full") || img.currentSrc || img.src;
-  lbImg.alt = img.alt; lbCap.textContent = img.alt;
+  lightboxImage.src = img.getAttribute("data-full") || img.currentSrc || img.src;
+  lightboxImage.alt = img.alt; lightboxCaption.textContent = img.alt;
 }
 function openLb(i, trigger){
-  opener = trigger || document.activeElement;
-  show(i); lb.hidden = false; lb.classList.add("open"); document.body.classList.add("noscroll");
-  $(".x", lb).focus();
+  openerTile = trigger || document.activeElement;
+  show(i); lightbox.hidden = false; lightbox.classList.add("open"); document.body.classList.add("noscroll");
+  $(".x", lightbox).focus();
 }
 function closeLb(){
-  lb.classList.remove("open"); lb.hidden = true; document.body.classList.remove("noscroll");
-  lbImg.src = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
-  if (opener && opener.focus) opener.focus();
+  lightbox.classList.remove("open"); lightbox.hidden = true; document.body.classList.remove("noscroll");
+  lightboxImage.src = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+  if (openerTile && openerTile.focus) openerTile.focus();
 }
 tiles.forEach(function(t, i){ t.addEventListener("click", function(){ openLb(i, t); }); });
-$(".x", lb).addEventListener("click", closeLb);
-$(".prev", lb).addEventListener("click", function(){ show(current - 1); });
-$(".next", lb).addEventListener("click", function(){ show(current + 1); });
-lb.addEventListener("click", function(e){ if (e.target === lb) closeLb(); });
+$(".x", lightbox).addEventListener("click", closeLb);
+$(".prev", lightbox).addEventListener("click", function(){ show(current - 1); });
+$(".next", lightbox).addEventListener("click", function(){ show(current + 1); });
+lightbox.addEventListener("click", function(e){ if (e.target === lightbox) closeLb(); });
 document.addEventListener("keydown", function(e){
-  if (lb.hidden) return;
+  if (lightbox.hidden) return;
   if (e.key === "Escape") closeLb();
   else if (e.key === "ArrowLeft") show(current - 1);
   else if (e.key === "ArrowRight") show(current + 1);
   else if (e.key === "Tab") { // trap focus inside the dialog
-    var f = $$("button", lb), first = f[0], last = f[f.length - 1];
+    var f = $$("button", lightbox), first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
     else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
   }
@@ -378,14 +378,14 @@ function buildMailto(fields){
   lines.push("", "Sent from " + location.href.split("#")[0]);
   return "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(lines.join("\n"));
 }
-var qf = $("#quote-form");
+var quoteForm = $("#quote-form");
 function quoteHref(){
   var fields = {};
-  $$("[name]", qf).forEach(function(el){ fields[el.name] = el.value.trim(); });
+  $$("[name]", quoteForm).forEach(function(el){ fields[el.name] = el.value.trim(); });
   return buildMailto(fields);
 }
-if (qf && qf.getAttribute("data-mode") === "mailto") {
-  qf.addEventListener("submit", function(e){ e.preventDefault(); location.href = quoteHref(); });
+if (quoteForm && quoteForm.getAttribute("data-mode") === "mailto") {
+  quoteForm.addEventListener("submit", function(e){ e.preventDefault(); location.href = quoteHref(); });
   window.__quoteHref = quoteHref; // L2 oracle reads this: headless Chromium aborts mailto: navigations silently
 }
 
@@ -431,7 +431,7 @@ function resourceUrls(){
 }
 function runTests(){
   var results = [];
-  function t(name, pass, detail){ results.push({ name: name, pass: !!pass, detail: detail || "" }); }
+  function check(name, pass, detail){ results.push({ name: name, pass: !!pass, detail: detail || "" }); }
   function skip(name, why){ results.push({ name: name, pass: true, skipped: true, detail: why }); }
   var errors = [];
   try {
@@ -439,96 +439,96 @@ function runTests(){
     var want = ["hero", "services", "gallery", "about", "where"];
     if ((CONTENT.reviews || []).length) want.push("reviews");
     if (CONTENT.quote_form && CONTENT.quote_form.enabled && CONTENT.quote_form.mode !== "none") want.push("quote");
-    want.forEach(function(id){ var el = document.getElementById(id); t("section #" + id + " present and non-empty", el && el.textContent.trim().length > 20, el ? "" : "missing"); });
-    if (!(CONTENT.reviews || []).length) t("no empty reviews section", !document.getElementById("reviews"));
+    want.forEach(function(id){ var el = document.getElementById(id); check("section #" + id + " present and non-empty", el && el.textContent.trim().length > 20, el ? "" : "missing"); });
+    if (!(CONTENT.reviews || []).length) check("no empty reviews section", !document.getElementById("reviews"));
 
     // 2. one CTA: every Book link points at booking.url; exactly one primary
     var ctas = $$("a[data-cta]"), hrefs = {};
     ctas.forEach(function(a){ hrefs[a.getAttribute("href")] = 1; });
-    t("all Book CTAs share one href equal to booking.url", ctas.length >= 3 && Object.keys(hrefs).length === 1 && hrefs[CONTENT.booking.url] === 1, JSON.stringify(Object.keys(hrefs)));
-    t("exactly one primary CTA (hero)", $$('a[data-cta="primary"]').length === 1);
+    check("all Book CTAs share one href equal to booking.url", ctas.length >= 3 && Object.keys(hrefs).length === 1 && hrefs[CONTENT.booking.url] === 1, JSON.stringify(Object.keys(hrefs)));
+    check("exactly one primary CTA (hero)", $$('a[data-cta="primary"]').length === 1);
     var bookable = $$(".svc a[data-book]"), nonbook = $$(".svc a[data-quote]");
-    t("bookable services link to booking.url", bookable.length > 0 && bookable.every(function(a){ return a.getAttribute("href") === CONTENT.booking.url; }), bookable.length + " rows");
-    t("quoted services link to #quote", nonbook.every(function(a){ return a.getAttribute("href") === "#quote"; }), nonbook.length + " rows");
+    check("bookable services link to booking.url", bookable.length > 0 && bookable.every(function(a){ return a.getAttribute("href") === CONTENT.booking.url; }), bookable.length + " rows");
+    check("quoted services link to #quote", nonbook.every(function(a){ return a.getAttribute("href") === "#quote"; }), nonbook.length + " rows");
 
     // 3. network allowlist (I3 / P3)
     var allow = allowedHosts(), bad = resourceUrls().filter(function(u){ var h = hostOf(u); return h && h !== location.host && allow.indexOf(h) < 0; });
     // From file:// location.host is "" so any absolute host is foreign — exactly the strictest reading.
-    t("network allowlist: no resource loads outside {self" + (allow.length ? ", " + allow.join(", ") : "") + "}", bad.length === 0, bad.slice(0, 3).join(" "));
-    t("no <link rel=stylesheet>, no external <script src>", $$("link[rel=stylesheet],script[src]").length === 0);
+    check("network allowlist: no resource loads outside {self" + (allow.length ? ", " + allow.join(", ") : "") + "}", bad.length === 0, bad.slice(0, 3).join(" "));
+    check("no <link rel=stylesheet>, no external <script src>", $$("link[rel=stylesheet],script[src]").length === 0);
 
     // 4. accessibility contracts
-    var imgs = $$("img").filter(function(i){ return i.id !== "lb-img"; });
-    t("every <img> has alt text", imgs.length > 0 && imgs.every(function(i){ return i.hasAttribute("alt") && i.alt.trim().length > 0; }), imgs.filter(function(i){ return !i.alt; }).length + " missing");
+    var imgs = $$("img").filter(function(i){ return i.id !== "lightbox-img"; });
+    check("every <img> has alt text", imgs.length > 0 && imgs.every(function(i){ return i.hasAttribute("alt") && i.alt.trim().length > 0; }), imgs.filter(function(i){ return !i.alt; }).length + " missing");
     var ctrls = $$("input,select,textarea").filter(function(c){ return c.type !== "hidden"; });
-    t("every form control has a label", ctrls.every(function(c){ return c.id && $('label[for="' + c.id + '"]') || c.closest("label"); }), ctrls.length + " controls");
-    t("exactly one <h1>", $$("h1").length === 1);
-    t("heading levels do not skip", (function(){ var last = 1; return $$("h1,h2,h3").every(function(h){ var n = +h.tagName[1]; var ok = n <= last + 1; last = n; return ok; }); })());
-    t("lang attribute set", document.documentElement.lang === "en");
+    check("every form control has a label", ctrls.every(function(c){ return c.id && $('label[for="' + c.id + '"]') || c.closest("label"); }), ctrls.length + " controls");
+    check("exactly one <h1>", $$("h1").length === 1);
+    check("heading levels do not skip", (function(){ var last = 1; return $$("h1,h2,h3").every(function(h){ var n = +h.tagName[1]; var ok = n <= last + 1; last = n; return ok; }); })());
+    check("lang attribute set", document.documentElement.lang === "en");
 
     // 5. placeholders — enforced in release builds only, reported honestly in preview
     var body = document.documentElement.outerHTML.replace(/<script type="application\/json"[\s\S]*?<\/script>/, "").replace(/<script>[\s\S]*<\/script>/, "");
     var found = PLACEHOLDERS.filter(function(p){ return body.indexOf(p) >= 0; });
-    if (BUILD_MODE === "release") t("no placeholder strings remain (GATE-1)", found.length === 0, found.join(", "));
+    if (BUILD_MODE === "release") check("no placeholder strings remain (GATE-1)", found.length === 0, found.join(", "));
     else skip("no placeholder strings remain (GATE-1)", "preview build — " + found.length + " placeholder(s) present by design");
 
     // 6. hours highlight matches today
     var today = $(".hours tr.today");
-    t("hours: today's row highlighted matches Date().getDay()", today && today.getAttribute("data-day") === DAYS[new Date().getDay()]);
-    t("hours: 7 rows rendered in content.json order", $$(".hours tr").map(function(r){ return r.getAttribute("data-day"); }).join() === "mon,tue,wed,thu,fri,sat,sun");
+    check("hours: today's row highlighted matches Date().getDay()", today && today.getAttribute("data-day") === DAYS[new Date().getDay()]);
+    check("hours: 7 rows rendered in content.json order", $$(".hours tr").map(function(r){ return r.getAttribute("data-day"); }).join() === "mon,tue,wed,thu,fri,sat,sun");
 
     // 7. lightbox behaviour (hermetic: restores focus and scroll)
     if (tiles.length) {
       var y0 = window.scrollY, act0 = document.activeElement;
       openLb(1, tiles[1]);
-      t("lightbox opens on tile click and shows that tile's image", !lb.hidden && lb.classList.contains("open") && lbImg.alt === $("img", tiles[1]).alt);
-      t("lightbox: focus moves into dialog", lb.contains(document.activeElement));
+      check("lightbox opens on tile click and shows that tile's image", !lightbox.hidden && lightbox.classList.contains("open") && lightboxImage.alt === $("img", tiles[1]).alt);
+      check("lightbox: focus moves into dialog", lightbox.contains(document.activeElement));
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-      t("lightbox closes on Escape and returns focus to the tile", lb.hidden && document.activeElement === tiles[1]);
-      t("lightbox: body scroll lock released", !document.body.classList.contains("noscroll"));
-      openLb(0, tiles[0]); $(".next", lb).click();
-      t("lightbox: next advances to second photo", lbImg.alt === $("img", tiles[1]).alt); closeLb();
+      check("lightbox closes on Escape and returns focus to the tile", lightbox.hidden && document.activeElement === tiles[1]);
+      check("lightbox: body scroll lock released", !document.body.classList.contains("noscroll"));
+      openLb(0, tiles[0]); $(".next", lightbox).click();
+      check("lightbox: next advances to second photo", lightboxImage.alt === $("img", tiles[1]).alt); closeLb();
       if (act0 && act0 !== document.body && act0.focus) act0.focus(); else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      t("suite is hermetic: no focus ring left on a gallery tile", document.activeElement === document.body || !document.activeElement.classList.contains("tile"));
+      check("suite is hermetic: no focus ring left on a gallery tile", document.activeElement === document.body || !document.activeElement.classList.contains("tile"));
       try { window.scrollTo(0, y0); } catch (e) {}
-      t("suite is hermetic: scroll position unchanged", Math.abs(window.scrollY - y0) < 2);
+      check("suite is hermetic: scroll position unchanged", Math.abs(window.scrollY - y0) < 2);
     }
 
     // 8. quote form → mailto
-    if (qf) {
+    if (quoteForm) {
       var m = buildMailto({ event_date: "2026-10-03", event_type: "Wedding", party_size: "6", location: "Avon, IN", message: "hi" });
       var q = m.split("?")[1] || "";
-      t("mailto quote: addressed to contact.email with event date in subject", m.indexOf("mailto:" + encodeURIComponent(CONTENT.contact.email)) === 0 && decodeURIComponent(q).indexOf("2026-10-03") > 0);
-      t("mailto quote: every field appears in the body", ["event date: 2026-10-03", "event type: Wedding", "party size: 6", "location: Avon, IN", "message: hi"].every(function(s){ return decodeURIComponent(q).indexOf(s) > 0; }));
-      t("quote form carries required markers", $$("[required]", qf).length >= 2);
+      check("mailto quote: addressed to contact.email with event date in subject", m.indexOf("mailto:" + encodeURIComponent(CONTENT.contact.email)) === 0 && decodeURIComponent(q).indexOf("2026-10-03") > 0);
+      check("mailto quote: every field appears in the body", ["event date: 2026-10-03", "event type: Wedding", "party size: 6", "location: Avon, IN", "message: hi"].every(function(s){ return decodeURIComponent(q).indexOf(s) > 0; }));
+      check("quote form carries required markers", $$("[required]", quoteForm).length >= 2);
     }
 
     // 9. structured data ↔ visible NAP consistency
     var ld = null; try { ld = JSON.parse($('script[type="application/ld+json"]').textContent); } catch (e) {}
-    t("JSON-LD parses", !!ld);
+    check("JSON-LD parses", !!ld);
     if (ld) {
       var biz = Array.isArray(ld["@graph"]) ? ld["@graph"][0] : ld;
-      t("JSON-LD @type is HairSalon or BeautySalon (one, not both)", biz["@type"] === "HairSalon" || biz["@type"] === "BeautySalon", biz["@type"]);
-      t("JSON-LD telephone matches tel: link", biz.telephone === CONTENT.contact.phone && !!$('a[href="tel:' + CONTENT.contact.phone + '"]'));
+      check("JSON-LD @type is HairSalon or BeautySalon (one, not both)", biz["@type"] === "HairSalon" || biz["@type"] === "BeautySalon", biz["@type"]);
+      check("JSON-LD telephone matches tel: link", biz.telephone === CONTENT.contact.phone && !!$('a[href="tel:' + CONTENT.contact.phone + '"]'));
       var addrText = ($(".addr") || {}).textContent || "";
-      t("JSON-LD street/postal match footer address", addrText.indexOf(biz.address.streetAddress) >= 0 && addrText.indexOf(biz.address.postalCode) >= 0);
-      t("JSON-LD openingHoursSpecification covers every open day", (function(){ var open = Object.keys(CONTENT.location.hours).filter(function(d){ return !/closed/i.test(CONTENT.location.hours[d]); }); var spec = (biz.openingHoursSpecification || []).length; return spec === open.filter(function(d){ return /\d/.test(CONTENT.location.hours[d]); }).length; })());
+      check("JSON-LD street/postal match footer address", addrText.indexOf(biz.address.streetAddress) >= 0 && addrText.indexOf(biz.address.postalCode) >= 0);
+      check("JSON-LD openingHoursSpecification covers every open day", (function(){ var open = Object.keys(CONTENT.location.hours).filter(function(d){ return !/closed/i.test(CONTENT.location.hours[d]); }); var spec = (biz.openingHoursSpecification || []).length; return spec === open.filter(function(d){ return /\d/.test(CONTENT.location.hours[d]); }).length; })());
     }
 
     // 10. motion & layout contracts
     var css = $$("style").map(function(s){ return s.textContent; }).join("");
-    t("prefers-reduced-motion honored in CSS", (css.match(/prefers-reduced-motion/g) || []).length >= 2);
-    t("sticky mobile Book bar exists with the primary href", !!$("#bar a[data-cta]") && $("#bar a[data-cta]").getAttribute("href") === CONTENT.booking.url);
-    t("gallery images declare width/height (CLS guard)", $$(".grid img").every(function(i){ return i.getAttribute("width") && i.getAttribute("height"); }));
-    t("gallery images lazy-load", $$(".grid img").every(function(i){ return i.getAttribute("loading") === "lazy"; }));
-    t("build sha present in colophon", /^[0-9a-f]{12}$/.test(($("#build-sha") || {}).textContent || ""));
-    t("no analytics script when flags.analytics = none", CONTENT.flags.analytics !== "none" || $$("script").filter(function(s){ return !s.type || /javascript|module/.test(s.type); }).length === 1);
+    check("prefers-reduced-motion honored in CSS", (css.match(/prefers-reduced-motion/g) || []).length >= 2);
+    check("sticky mobile Book bar exists with the primary href", !!$("#bar a[data-cta]") && $("#bar a[data-cta]").getAttribute("href") === CONTENT.booking.url);
+    check("gallery images declare width/height (CLS guard)", $$(".grid img").every(function(i){ return i.getAttribute("width") && i.getAttribute("height"); }));
+    check("gallery images lazy-load", $$(".grid img").every(function(i){ return i.getAttribute("loading") === "lazy"; }));
+    check("build sha present in colophon", /^[0-9a-f]{12}$/.test(($("#build-sha") || {}).textContent || ""));
+    check("no analytics script when flags.analytics = none", CONTENT.flags.analytics !== "none" || $$("script").filter(function(s){ return !s.type || /javascript|module/.test(s.type); }).length === 1);
   } catch (e) { errors.push(String(e && e.stack || e)); }
   var passed = results.filter(function(r){ return r.pass; }).length, skipped = results.filter(function(r){ return r.skipped; }).length;
   return { passed: passed, total: results.length, skipped: skipped, results: results, errors: errors };
 }
 window.__runTests = runTests;
-window.__state = function(){ return { lightboxOpen: !lb.hidden, scrollY: window.scrollY, today: ($(".hours tr.today") || {}).getAttribute && $(".hours tr.today").getAttribute("data-day") }; };
+window.__state = function(){ return { lightboxOpen: !lightbox.hidden, scrollY: window.scrollY, today: ($(".hours tr.today") || {}).getAttribute && $(".hours tr.today").getAttribute("data-day") }; };
 
 function report(){
   var res = runTests(), badge = $("#test-summary"), list = $("#test-report");

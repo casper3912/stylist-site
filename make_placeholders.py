@@ -27,7 +27,7 @@ PALETTES = {
 }
 
 
-def gradient(size, a, b, seed):
+def gradient(size, color_start, color_stop, seed):
     w, h = size
     im = Image.new("RGB", size)
     px = im.load()
@@ -36,27 +36,27 @@ def gradient(size, a, b, seed):
             t = (x / w * 0.6 + y / h * 0.4)
             t = t + 0.08 * math.sin((x + seed * 31) / 90.0) * math.cos((y - seed * 17) / 120.0)
             t = max(0.0, min(1.0, t))
-            px[x, y] = tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+            px[x, y] = tuple(int(color_start[i] + (color_stop[i] - color_start[i]) * t) for i in range(3))
     return im
 
 
 def label(im, text):
-    d = ImageDraw.Draw(im)
+    draw = ImageDraw.Draw(im)
     try:
         f = ImageFont.truetype("/usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf", im.width // 22)
     except OSError:
         f = ImageFont.load_default()
-    tw = d.textlength(text, font=f)
-    d.rounded_rectangle([im.width / 2 - tw / 2 - 30, im.height * 0.86 - 20, im.width / 2 + tw / 2 + 30, im.height * 0.86 + im.width // 22 + 20], 30, fill=(255, 255, 255, 200))
-    d.text((im.width / 2 - tw / 2, im.height * 0.86), text, font=f, fill=(60, 40, 45))
+    tw = draw.textlength(text, font=f)
+    draw.rounded_rectangle([im.width / 2 - tw / 2 - 30, im.height * 0.86 - 20, im.width / 2 + tw / 2 + 30, im.height * 0.86 + im.width // 22 + 20], 30, fill=(255, 255, 255, 200))
+    draw.text((im.width / 2 - tw / 2, im.height * 0.86), text, font=f, fill=(60, 40, 45))
     return im
 
 
-for i, (stem, (a, b)) in enumerate(PALETTES.items()):
+for i, (stem, (color_start, color_stop)) in enumerate(PALETTES.items()):
     size = (1200, 1200) if stem == "portrait" else (1200, 1500)
     if stem == "g02-bridal-updo":
         size = (1500, 1200)  # landscape pixels + Orientation=6 ⇒ displays portrait
-    im = label(gradient(size, a, b, i), "sample photo — " + (stem.split("-", 1)[1] if "-" in stem else stem).replace("-", " "))
+    im = label(gradient(size, color_start, color_stop, i), "sample photo — " + (stem.split("-", 1)[1] if "-" in stem else stem).replace("-", " "))
     if stem == "g02-bridal-updo":
         ex = Image.Exif()
         ex[0x0112] = 6

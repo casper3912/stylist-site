@@ -1,0 +1,17 @@
+{
+  "defuse_span": 1966,
+  "files": [
+    "build.py",
+    "make_placeholders.py",
+    "validate_content.py",
+    "verify/readability_surrogates_py.py"
+  ],
+  "for_loops": 31,
+  "loc": 644,
+  "max_nesting": 5,
+  "max_vocab_per_function": 69,
+  "mccabe": 255,
+  "name_flags": 0,
+  "negations": 34,
+  "vocabulary": 811
+}

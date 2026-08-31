@@ -42,7 +42,9 @@ PRESETS = {
     "charcoal":  ("#F7F6F4", "#FFFFFF", "#1E1E22", "#5F5F66", "#E1DFDB", "#B08D57", "#2E2E34", "#EFEAE2"),
 }
 
-E = lambda s: html.escape(str(s), quote=True)  # noqa: E731
+def escape(value):
+    """html-escape anything user-supplied before it enters the page (I7)."""
+    return html.escape(str(value), quote=True)
 
 
 # ── colour math (WCAG contrast guard on the palette) ───────────────────────
@@ -52,28 +54,28 @@ def _lum(hexs):
     return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
 
 
-def contrast(a, b):
-    la, lb = _lum(a), _lum(b)
-    hi, lo = max(la, lb), min(la, lb)
-    return (hi + 0.05) / (lo + 0.05)
+def contrast(hex_a, hex_b):
+    lum_a, lum_b = _lum(hex_a), _lum(hex_b)
+    brighter, darker = max(lum_a, lum_b), min(lum_a, lum_b)
+    return (brighter + 0.05) / (darker + 0.05)
 
 
 def palette(theme):
     preset = (theme or {}).get("accent_preset", "rose-gold")
-    bg, surface, ink, muted, line, accent, accent_ink, soft = PRESETS[preset]
+    bg, surface, ink, muted, line, accent, accent_ink, accent_soft = PRESETS[preset]
     if (theme or {}).get("accent_hex"):
         accent_ink = theme["accent_hex"].upper()
-    checks = {
+    contrast_checks = {
         "accent-ink on bg": contrast(accent_ink, bg),
         "white on accent-ink (buttons)": contrast("#FFFFFF", accent_ink),
         "muted on bg": contrast(muted, bg),
-        "accent-ink on accent-soft (today row)": contrast(accent_ink, soft),
+        "accent-ink on accent-accent_soft (today row)": contrast(accent_ink, accent_soft),
     }
-    bad = {k: round(v, 2) for k, v in checks.items() if v < 4.5}
-    if bad:
-        sys.exit(f"palette fails WCAG AA (4.5:1) — {bad}. Pick a darker accent_hex or a preset.")
+    failing_pairs = {k: round(v, 2) for k, v in contrast_checks.items() if v < 4.5}
+    if failing_pairs:
+        sys.exit(f"palette fails WCAG AA (4.5:1) — {failing_pairs}. Pick a darker accent_hex or a preset.")
     return dict(C_BG=bg, C_SURFACE=surface, C_INK=ink, C_MUTED=muted, C_LINE=line,
-                C_ACCENT=accent, C_ACCENT_INK=accent_ink, C_ACCENT_SOFT=soft)
+                C_ACCENT=accent, C_ACCENT_INK=accent_ink, C_ACCENT_SOFT=accent_soft)
 
 
 # ── images (WS3) ───────────────────────────────────────────────────────────
@@ -81,209 +83,209 @@ MAX_BYTES = 200 * 1024
 WIDTHS = (800, 1600)
 
 
-def _encode_webp(im, quality):
-    buf = io.BytesIO()
-    im.save(buf, "WEBP", quality=quality, method=6, exif=b"", icc_profile=None)
-    return buf.getvalue()
+def _encode_webp(image, quality):
+    buffer = io.BytesIO()
+    image.save(buffer, "WEBP", quality=quality, method=6, exif=b"", icc_profile=None)
+    return buffer.getvalue()
 
 
 def process_image(src: Path, stem: str, manifest: dict, sizes: dict):
     """img-src/<stem>.* → img/<stem>.webp (≤1600 long edge) + img/<stem>-800.webp. EXIF stripped, orientation honored."""
-    im: Image.Image = ImageOps.exif_transpose(Image.open(src))  # honor orientation BEFORE stripping
-    im = im.convert("RGB")                    # drops alpha/ICC/EXIF; RGB is what a photo needs
-    w, h = im.size
-    outs = {}
+    image: Image.Image = ImageOps.exif_transpose(Image.open(src))  # honor orientation BEFORE stripping
+    image = image.convert("RGB")                    # drops alpha/ICC/EXIF; RGB is what a photo needs
+    width, height = image.size
+    outputs = {}
     for target in WIDTHS:
-        long_edge = max(w, h)
+        long_edge = max(width, height)
         scale = min(1.0, target / long_edge)
-        rim = im.resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.Resampling.LANCZOS) if scale < 1 else im.copy()
-        q = 82
-        data = _encode_webp(rim, q)
-        while len(data) > MAX_BYTES and q > 40:
-            q -= 6
-            data = _encode_webp(rim, q)
-        if len(data) > MAX_BYTES:
-            sys.exit(f"{src.name} at {target}px is {len(data)} bytes even at q={q}; crop or downsize the source")
-        name = f"{stem}.webp" if target == WIDTHS[-1] else f"{stem}-{target}.webp"
-        (IMG_OUT / name).write_bytes(data)
-        manifest[f"img/{name}"] = hashlib.sha256(data).hexdigest()
-        outs[target] = (name, rim.size, len(data))
-    sizes[f"img/{stem}.webp"] = outs
+        resized = image.resize((max(1, round(width * scale)), max(1, round(height * scale))), Image.Resampling.LANCZOS) if scale < 1 else image.copy()
+        quality = 82
+        encoded_bytes = _encode_webp(resized, quality)
+        while len(encoded_bytes) > MAX_BYTES and quality > 40:
+            quality -= 6
+            encoded_bytes = _encode_webp(resized, quality)
+        if len(encoded_bytes) > MAX_BYTES:
+            sys.exit(f"{src.name} at {target}px is {len(encoded_bytes)} bytes even at quality={quality}; crop or downsize the source")
+        out_name = f"{stem}.webp" if target == WIDTHS[-1] else f"{stem}-{target}.webp"
+        (IMG_OUT / out_name).write_bytes(encoded_bytes)
+        manifest[f"img/{out_name}"] = hashlib.sha256(encoded_bytes).hexdigest()
+        outputs[target] = (out_name, resized.size, len(encoded_bytes))
+    sizes[f"img/{stem}.webp"] = outputs
     # EXIF/GPS guard: re-open and assert nothing survived
-    chk = Image.open(IMG_OUT / f"{stem}.webp")
-    assert not chk.getexif(), f"EXIF survived in {stem}.webp"
-    return outs
+    reopened = Image.open(IMG_OUT / f"{stem}.webp")
+    assert not reopened.getexif(), f"EXIF survived in {stem}.webp"
+    return outputs
 
 
 def make_og(src_rel: str, manifest: dict):
     """1200×630 JPEG center-crop from the hero image. JPEG because OG scrapers don't all take WebP."""
-    p = IMG_SRC / Path(src_rel).stem
-    cands = [c for c in IMG_SRC.iterdir() if c.stem == p.stem]
-    if not cands:
+    probe = IMG_SRC / Path(src_rel).stem
+    candidates = [c for c in IMG_SRC.iterdir() if c.stem == probe.stem]
+    if not candidates:
         return None
-    im = ImageOps.exif_transpose(Image.open(cands[0])).convert("RGB")
-    im = ImageOps.fit(im, (1200, 630), Image.Resampling.LANCZOS, centering=(0.5, 0.4))
-    buf = io.BytesIO()
-    im.save(buf, "JPEG", quality=82, optimize=True, progressive=True, exif=b"")
-    data = buf.getvalue()
-    (IMG_OUT / "og.jpg").write_bytes(data)
-    manifest["img/og.jpg"] = hashlib.sha256(data).hexdigest()
+    image = ImageOps.exif_transpose(Image.open(candidates[0])).convert("RGB")
+    image = ImageOps.fit(image, (1200, 630), Image.Resampling.LANCZOS, centering=(0.5, 0.4))
+    buffer = io.BytesIO()
+    image.save(buffer, "JPEG", quality=82, optimize=True, progressive=True, exif=b"")
+    encoded_bytes = buffer.getvalue()
+    (IMG_OUT / "og.jpg").write_bytes(encoded_bytes)
+    manifest["img/og.jpg"] = hashlib.sha256(encoded_bytes).hexdigest()
     return "img/og.jpg"
 
 
 def build_images(content, manifest):
     IMG_OUT.mkdir(exist_ok=True)
-    for stale in IMG_OUT.glob("*"):
-        stale.unlink()
+    for stale_file in IMG_OUT.glob("*"):
+        stale_file.unlink()
     sizes = {}
-    wanted = [g["src"] for g in content["gallery"]]
+    wanted_paths = [photo["src"] for photo in content["gallery"]]
     if content["about"].get("portrait_path"):
-        wanted.append(content["about"]["portrait_path"])
+        wanted_paths.append(content["about"]["portrait_path"])
     if content["identity"].get("logo_path"):
-        wanted.append(content["identity"]["logo_path"])
-    by_stem = {p.stem: p for p in IMG_SRC.iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp", ".heic", ".tif", ".tiff")}
-    for rel in wanted:
-        stem = Path(rel).stem
-        if stem not in by_stem:
-            sys.exit(f"content.json references {rel} but img-src/ has no {stem}.jpg/.png — drop the photo in img-src/ or fix the name")
-        process_image(by_stem[stem], stem, manifest, sizes)
-    featured = [g for g in content["gallery"] if g["featured"]] or content["gallery"]
-    og = make_og(featured[0]["src"], manifest)
-    return sizes, og
+        wanted_paths.append(content["identity"]["logo_path"])
+    source_by_stem = {p.stem: p for p in IMG_SRC.iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp", ".heic", ".tif", ".tiff")}
+    for wanted_rel in wanted_paths:
+        stem = Path(wanted_rel).stem
+        if stem not in source_by_stem:
+            sys.exit(f"content.json references {wanted_rel} but img-src/ has no {stem}.jpg/.png — drop the photo in img-src/ or fix the name")
+        process_image(source_by_stem[stem], stem, manifest, sizes)
+    featured = [photo for photo in content["gallery"] if photo["featured"]] or content["gallery"]
+    og_path = make_og(featured[0]["src"], manifest)
+    return sizes, og_path
 
 
 # ── section renderers (WS2) ────────────────────────────────────────────────
 LAZY = 'loading="lazy" decoding="async"'
-def img_tag(rel, alt, sizes, cls="", extra="", sizes_attr="(min-width: 760px) 50vw, 100vw"):
-    info = sizes.get(rel)
-    if not info:  # not processed (e.g., logo svg) — plain tag
-        return f'<img src="{E(rel)}" alt="{E(alt)}" {extra}>'
-    big_name, (bw, bh), _ = info[WIDTHS[-1]]
-    small_name, (sw, sh), _ = info[WIDTHS[0]]
-    srcset = f"img/{small_name} {sw}w, img/{big_name} {bw}w"
-    return (f'<img src="img/{big_name}" srcset="{srcset}" sizes="{sizes_attr}" width="{bw}" height="{bh}" '
-            f'alt="{E(alt)}" data-full="img/{big_name}" {("class=" + chr(34) + cls + chr(34)) if cls else ""} {extra}>')
+def img_tag(rel, alt, sizes, css_class="", extra="", sizes_attr="(min-width: 760px) 50vw, 100vw"):
+    encoded = sizes.get(rel)
+    if not encoded:  # not processed (e.g., logo svg) — plain tag
+        return f'<img src="{escape(rel)}" alt="{escape(alt)}" {extra}>'
+    big_name, (big_width, big_height), _ = encoded[WIDTHS[-1]]
+    small_name, (small_width, small_height), _ = encoded[WIDTHS[0]]
+    srcset = f"img/{small_name} {small_width}w, img/{big_name} {big_width}w"
+    return (f'<img src="img/{big_name}" srcset="{srcset}" sizes="{sizes_attr}" width="{big_width}" height="{big_height}" '
+            f'alt="{escape(alt)}" data-full="img/{big_name}" {("class=" + chr(34) + css_class + chr(34)) if css_class else ""} {extra}>')
 
 
-def render_hero(c, sizes, target):
-    b = c["booking"]
-    policy = " ".join(x for x in (b.get("deposit_policy_text"), b.get("cancellation_policy_text")) if x)
-    featured = [g for g in c["gallery"] if g["featured"]][0]
-    quote_btn = ""
-    if c.get("quote_form", {}).get("enabled") and c["quote_form"]["mode"] != "none":
-        quote_btn = '<a class="btn btn-ghost" href="#quote">Request a bridal quote</a>'
+def render_hero(content, sizes, target):
+    booking = content["booking"]
+    policy = " ".join(x for x in (booking.get("deposit_policy_text"), booking.get("cancellation_policy_text")) if x)
+    featured = [g for g in content["gallery"] if g["featured"]][0]
+    quote_button = ""
+    if content.get("quote_form", {}).get("enabled") and content["quote_form"]["mode"] != "none":
+        quote_button = '<a class="btn btn-ghost" href="#quote">Request a bridal quote</a>'
     return f"""<section class="hero" id="hero">
   <div class="wrap">
     <div class="copy">
-      <span class="eyebrow">{E(c["location"]["city"])}, {E(c["location"]["state"])} · {E(c["identity"]["stylist_name"])}</span>
-      <h1>{E(c["identity"]["tagline"])}</h1>
-      <p class="tagline">{E(c["identity"].get("hero_lede") or c["about"]["paragraphs"][0])}</p>
+      <span class="eyebrow">{escape(content["location"]["city"])}, {escape(content["location"]["state"])} · {escape(content["identity"]["stylist_name"])}</span>
+      <h1>{escape(content["identity"]["tagline"])}</h1>
+      <p class="tagline">{escape(content["identity"].get("hero_lede") or content["about"]["paragraphs"][0])}</p>
       <div class="actions">
-        <a class="btn btn-book" href="{E(b["url"])}" {target} data-cta="primary">Book an appointment</a>
-        {quote_btn}
+        <a class="btn btn-book" href="{escape(booking["url"])}" {target} data-cta="primary">Book an appointment</a>
+        {quote_button}
       </div>
-      {f'<p class="policy">{E(policy)}</p>' if policy else ''}
+      {f'<p class="policy">{escape(policy)}</p>' if policy else ''}
     </div>
     <div class="art">{img_tag(featured["src"], featured["alt"], sizes, extra='fetchpriority="high"')}</div>
   </div>
 </section>"""
 
 
-def render_services(c, target):
-    groups = {}
-    for s in c["services"]:
-        groups.setdefault(s["category"], []).append(s)
-    order = [k for k in ("Hair", "Makeup", "Bridal") if k in groups]
-    out = ['<section class="section services" id="services"><div class="wrap">',
+def render_services(content, target):
+    by_category = {}
+    for service in content["services"]:
+        by_category.setdefault(service["category"], []).append(service)
+    category_order = [k for k in ("Hair", "Makeup", "Bridal") if k in by_category]
+    parts = ['<section class="section services" id="services"><div class="wrap">',
            '<span class="eyebrow">Services &amp; pricing</span><h2>What I do</h2>',
            '<p class="lede">Prices are starting points — length, density and how much color we\'re doing all move the number. We\'ll confirm at your consultation before anything starts.</p>']
-    for cat in order:
-        out.append(f'<div class="group"><h3>{E(cat)}</h3><ul class="svc">')
-        for s in groups[cat]:
-            price = s.get("price_display") or (f"from ${s['from_price']:.0f}" if s.get("from_price") is not None else "")
-            meta = f"{s['duration_min']} min" if s.get("duration_min") else ""
-            inner = (f'<span class="name">{E(s["name"])}</span><span class="price">{E(price)}</span>'
-                     f'<span class="desc">{E(s["description"])}</span>'
-                     + (f'<span class="meta">{E(meta)}</span>' if meta else '<span class="meta"></span>'))
-            if s["bookable"]:
-                out.append(f'<li><a href="{E(c["booking"]["url"])}" {target} data-book>{inner}<span class="arrow">Book →</span></a></li>')
+    for category in category_order:
+        parts.append(f'<div class="group"><h3>{escape(category)}</h3><ul class="svc">')
+        for service in by_category[category]:
+            price_text = service.get("price_display") or (f"from ${service['from_price']:.0f}" if service.get("from_price") is not None else "")
+            duration_text = f"{service['duration_min']} min" if service.get("duration_min") else ""
+            row_inner = (f'<span class="name">{escape(service["name"])}</span><span class="price">{escape(price_text)}</span>'
+                     f'<span class="desc">{escape(service["description"])}</span>'
+                     + (f'<span class="meta">{escape(duration_text)}</span>' if duration_text else '<span class="meta"></span>'))
+            if service["bookable"]:
+                parts.append(f'<li><a href="{escape(content["booking"]["url"])}" {target} data-book>{row_inner}<span class="arrow">Book →</span></a></li>')
             else:
-                out.append(f'<li><a href="#quote" data-quote>{inner}<span class="arrow">Get a quote →</span></a></li>')
-        out.append('</ul></div>')
-    out.append('</div></section>')
-    return "\n".join(out)
+                parts.append(f'<li><a href="#quote" data-quote>{row_inner}<span class="arrow">Get a quote →</span></a></li>')
+        parts.append('</ul></div>')
+    parts.append('</div></section>')
+    return "\n".join(parts)
 
 
-def render_gallery(c, sizes):
-    ig = c["contact"]["instagram"]
+def render_gallery(content, sizes):
+    instagram_handle = content["contact"]["instagram"]
     tiles = []
-    for g in c["gallery"]:
-        cls = "tile featured" if g["featured"] else "tile"
-        tiles.append(f'<button type="button" class="{cls}" aria-label="Open photo: {E(g["alt"])}">'
-                     f'{img_tag(g["src"], g["alt"], sizes, extra=LAZY, sizes_attr="(min-width: 760px) 25vw, 50vw")}'
-                     f'<span class="tag" aria-hidden="true">{E(g["category"])}</span></button>')
+    for photo in content["gallery"]:
+        tile_class = "tile featured" if photo["featured"] else "tile"
+        tiles.append(f'<button type="button" class="{tile_class}" aria-label="Open photo: {escape(photo["alt"])}">'
+                     f'{img_tag(photo["src"], photo["alt"], sizes, extra=LAZY, sizes_attr="(min-width: 760px) 25vw, 50vw")}'
+                     f'<span class="tag" aria-hidden="true">{escape(photo["category"])}</span></button>')
     return f"""<section class="section gallery" id="gallery"><div class="wrap">
   <span class="eyebrow">Recent work</span><h2>Hair, color &amp; makeup</h2>
   <div class="grid">{''.join(tiles)}</div>
-  <div class="ig"><a class="btn btn-ghost" href="https://www.instagram.com/{E(ig)}/" rel="noopener" target="_blank">See more on Instagram @{E(ig)}</a></div>
+  <div class="ig"><a class="btn btn-ghost" href="https://www.instagram.com/{escape(instagram_handle)}/" rel="noopener" target="_blank">See more on Instagram @{escape(instagram_handle)}</a></div>
 </div></section>"""
 
 
-def render_about(c, sizes):
-    a = c["about"]
-    paras = "".join(f"<p>{E(p)}</p>" for p in a["paragraphs"])
-    creds = list(a.get("credentials") or [])
-    if a.get("years_experience"):
-        creds.insert(0, f"{a['years_experience']} years behind the chair")
-    creds_html = f'<ul class="creds">{"".join(f"<li>{E(x)}</li>" for x in creds)}</ul>' if creds else ""
-    portrait = (f'<div class="portrait">{img_tag(a["portrait_path"], "Portrait of " + c["identity"]["stylist_name"], sizes, extra=LAZY, sizes_attr="280px")}</div>'
-                if a.get("portrait_path") else "")
+def render_about(content, sizes):
+    about = content["about"]
+    paragraphs_html = "".join(f"<p>{escape(p)}</p>" for p in about["paragraphs"])
+    credentials = list(about.get("credentials") or [])
+    if about.get("years_experience"):
+        credentials.insert(0, f"{about['years_experience']} years behind the chair")
+    credentials_html = f'<ul class="creds">{"".join(f"<li>{escape(x)}</li>" for x in credentials)}</ul>' if credentials else ""
+    portrait = (f'<div class="portrait">{img_tag(about["portrait_path"], "Portrait of " + content["identity"]["stylist_name"], sizes, extra=LAZY, sizes_attr="280px")}</div>'
+                if about.get("portrait_path") else "")
     return f"""<section class="section about" id="about"><div class="wrap">
   {portrait}
-  <div><span class="eyebrow">About</span><h2>{E(a["headline"])}</h2>{paras}{creds_html}</div>
+  <div><span class="eyebrow">About</span><h2>{escape(about["headline"])}</h2>{paragraphs_html}{credentials_html}</div>
 </div></section>"""
 
 
-def render_reviews(c):
-    if not c.get("reviews"):
+def render_reviews(content):
+    if not content.get("reviews"):
         return ""
-    src_label = {"google": "Google review", "facebook": "Facebook review", "client-supplied": "Client note"}
-    qs = "".join(
-        f'<blockquote><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span><p>“{E(r["quote"])}”</p>'
-        f'<footer>— {E(r["author"])} · {src_label[r["source"]]}, {E(r["date"])}</footer></blockquote>'
-        for r in c["reviews"])
+    source_label = {"google": "Google review", "facebook": "Facebook review", "client-supplied": "Client note"}
+    quote_cards = "".join(
+        f'<blockquote><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span><p>“{escape(review["quote"])}”</p>'
+        f'<footer>— {escape(review["author"])} · {source_label[review["source"]]}, {escape(review["date"])}</footer></blockquote>'
+        for review in content["reviews"])
     return f"""<section class="section reviews" id="reviews"><div class="wrap">
   <span class="eyebrow">Kind words</span><h2>From the chair</h2>
-  <div class="quotes">{qs}</div>
+  <div class="quotes">{quote_cards}</div>
 </div></section>"""
 
 
 DAY_LABEL = dict(mon="Mon", tue="Tue", wed="Wed", thu="Thu", fri="Fri", sat="Sat", sun="Sun")
 
 
-def render_where(c):
-    L, ct = c["location"], c["contact"]
-    rows = "".join(f'<tr data-day="{d}"><th scope="row">{DAY_LABEL[d]}</th><td>{E(L["hours"][d])}</td></tr>' for d in DAY_LABEL)
-    suite = f'<strong>{E(L["salon_or_suite_name"])}</strong><br>' if L.get("salon_or_suite_name") else ""
-    parking = f'<p class="lede parking">{E(L["parking_note"])}</p>' if L.get("parking_note") else ""
-    pretty = re.sub(r"^\+1(\d{3})(\d{3})(\d{4})$", "(\\1)\u00a0\\2\u2011\\3", ct["phone"])  # nbsp + non-breaking hyphen
-    socials = [f'<a href="https://www.instagram.com/{E(ct["instagram"])}/" rel="noopener" target="_blank">Instagram</a>']
-    if ct.get("facebook_url"):
-        socials.append(f'<a href="{E(ct["facebook_url"])}" rel="noopener" target="_blank">Facebook</a>')
-    if ct.get("tiktok"):
-        socials.append(f'<a href="https://www.tiktok.com/@{E(ct["tiktok"])}" rel="noopener" target="_blank">TikTok</a>')
+def render_where(content):
+    location, contact = content["location"], content["contact"]
+    hour_rows = "".join(f'<tr data-day="{day}"><th scope="row">{DAY_LABEL[day]}</th><td>{escape(location["hours"][day])}</td></tr>' for day in DAY_LABEL)
+    suite_line = f'<strong>{escape(location["salon_or_suite_name"])}</strong><br>' if location.get("salon_or_suite_name") else ""
+    parking_html = f'<p class="lede parking">{escape(location["parking_note"])}</p>' if location.get("parking_note") else ""
+    pretty_phone = re.sub(r"^\+1(\d{3})(\d{3})(\d{4})$", "(\\1)\u00a0\\2\u2011\\3", contact["phone"])  # nbsp + non-breaking hyphen
+    social_links = [f'<a href="https://www.instagram.com/{escape(contact["instagram"])}/" rel="noopener" target="_blank">Instagram</a>']
+    if contact.get("facebook_url"):
+        social_links.append(f'<a href="{escape(contact["facebook_url"])}" rel="noopener" target="_blank">Facebook</a>')
+    if contact.get("tiktok"):
+        social_links.append(f'<a href="https://www.tiktok.com/@{escape(contact["tiktok"])}" rel="noopener" target="_blank">TikTok</a>')
     return f"""<section class="section where" id="where"><div class="wrap">
   <div><span class="eyebrow">Find me</span><h2>Location &amp; contact</h2>
-    <address class="addr">{suite}{E(L["street"])}<br>{E(L["city"])}, {E(L["state"])} {E(L["zip"])}<br>
-      <a href="{E(L["maps_url"])}" rel="noopener" target="_blank">Get directions</a></address>{parking}
+    <address class="addr">{suite_line}{escape(location["street"])}<br>{escape(location["city"])}, {escape(location["state"])} {escape(location["zip"])}<br>
+      <a href="{escape(location["maps_url"])}" rel="noopener" target="_blank">Get directions</a></address>{parking_html}
     <ul class="contactlist">
-      <li>Call or text: <a href="tel:{E(ct["phone"])}">{E(pretty)}</a></li>
-      <li>Email: <a href="mailto:{E(ct["email"])}">{E(ct["email"])}</a></li>
-      <li>{' · '.join(socials)}</li>
+      <li>Call or text: <a href="tel:{escape(contact["phone"])}">{escape(pretty_phone)}</a></li>
+      <li>Email: <a href="mailto:{escape(contact["email"])}">{escape(contact["email"])}</a></li>
+      <li>{' · '.join(social_links)}</li>
     </ul>
   </div>
   <div><h3 class="hours-h">Hours</h3>
-    <table class="hours"><caption class="sr">Weekly hours</caption><tbody>{rows}</tbody></table>
+    <table class="hours"><caption class="sr">Weekly hours</caption><tbody>{hour_rows}</tbody></table>
     <p class="hours-note">By appointment. The Book button shows live availability.</p>
   </div>
 </div></section>"""
@@ -298,71 +300,71 @@ FIELD_DEFS = {
 }
 
 
-def render_quote(c):
-    q = c.get("quote_form") or {}
-    if not q.get("enabled") or q.get("mode") == "none":
+def render_quote(content):
+    quote_form = content.get("quote_form") or {}
+    if not quote_form.get("enabled") or quote_form.get("mode") == "none":
         return ""
-    fields = q.get("fields") or list(FIELD_DEFS)
-    rows = []
-    for f in fields:
-        label, ctl = FIELD_DEFS[f]
-        req = ' <span class="req" aria-hidden="true">*</span>' if 'required' in ctl else ''
-        rows.append(f'<label>{label}{req}{ctl}</label>')
-    if q["mode"] == "formspree":
-        form_open = f'<form id="quote-form" data-mode="formspree" method="POST" action="{E(q["endpoint"])}">'
-        hint = "Sends straight to my inbox — no account or app needed."
+    fields = quote_form.get("fields") or list(FIELD_DEFS)
+    field_rows = []
+    for field in fields:
+        label, control_html = FIELD_DEFS[field]
+        required_mark = ' <span class="req" aria-hidden="true">*</span>' if 'required' in control_html else ''
+        field_rows.append(f'<label>{label}{required_mark}{control_html}</label>')
+    if quote_form["mode"] == "formspree":
+        form_open = f'<form id="quote-form" data-mode="formspree" method="POST" action="{escape(quote_form["endpoint"])}">'
+        hint_text = "Sends straight to my inbox — no account or app needed."
     else:
         form_open = '<form id="quote-form" data-mode="mailto" method="post" action="#quote">'
-        hint = "Tapping send opens your email app with everything filled in — just hit send."
+        hint_text = "Tapping send opens your email app with everything filled in — just hit send."
     return f"""<section class="section quote" id="quote"><div class="wrap">
   <span class="eyebrow">Bridal &amp; events</span><h2>Request a quote</h2>
   <p class="lede">Weddings, bridal parties, proms and shoots are priced per event so I can plan travel and timing properly. Tell me the basics and I'll reply within a day.</p>
   {form_open}
-    {''.join(rows)}
-    <p class="hint">Required fields are marked <span class="req" aria-hidden="true">*</span><span class="sr">with an asterisk</span>. {hint}</p>
+    {''.join(field_rows)}
+    <p class="hint">Required fields are marked <span class="req" aria-hidden="true">*</span><span class="sr">with an asterisk</span>. {hint_text}</p>
     <button class="btn btn-book" type="submit">Send quote request</button>
   </form>
 </div></section>"""
 
 
-def json_ld(c, og_abs):
-    L, ct, seo = c["location"], c["contact"], c["seo"]
+def json_ld(content, og_abs):
+    location, contact, seo = content["location"], content["contact"], content["seo"]
     day_map = dict(mon="Monday", tue="Tuesday", wed="Wednesday", thu="Thursday", fri="Friday", sat="Saturday", sun="Sunday")
-    spec = []
-    for d, txt in L["hours"].items():
-        m = re.match(r"\s*(\d{1,2}(?::\d{2})?)\s*(AM|PM)\s*[–-]\s*(\d{1,2}(?::\d{2})?)\s*(AM|PM)", txt, re.I)
-        if not m:
-            continue  # "closed" / "by appointment" — no spec entry
+    hours_spec = []
+    for day, hours_text in location["hours"].items():
+        match = re.match(r"\s*(\d{1,2}(?::\d{2})?)\s*(AM|PM)\s*[–-]\s*(\d{1,2}(?::\d{2})?)\s*(AM|PM)", hours_text, re.I)
+        if not match:
+            continue  # "closed" / "by appointment" — no hours_spec entry
 
-        def to24(t, ap):
-            hh, _, mm = t.partition(":")
-            hh = int(hh) % 12 + (12 if ap.upper() == "PM" else 0)
-            return f"{hh:02d}:{mm or '00'}"
-        spec.append({"@type": "OpeningHoursSpecification", "dayOfWeek": day_map[d], "opens": to24(m[1], m[2]), "closes": to24(m[3], m[4])})
-    same_as = [f"https://www.instagram.com/{ct['instagram']}/"]
-    if ct.get("facebook_url"):
-        same_as.append(ct["facebook_url"])
-    biz = {
+        def to24(clock_text, meridiem):
+            hour_value, _, minute_text = clock_text.partition(":")
+            hour_value = int(hour_value) % 12 + (12 if meridiem.upper() == "PM" else 0)
+            return f"{hour_value:02d}:{minute_text or '00'}"
+        hours_spec.append({"@type": "OpeningHoursSpecification", "dayOfWeek": day_map[day], "opens": to24(match[1], match[2]), "closes": to24(match[3], match[4])})
+    same_as = [f"https://www.instagram.com/{contact['instagram']}/"]
+    if contact.get("facebook_url"):
+        same_as.append(contact["facebook_url"])
+    business = {
         "@type": seo.get("schema_type", "BeautySalon"),
         "@id": urljoin(seo["canonical_url"], "#business"),
-        "name": c["identity"]["business_name"],
+        "name": content["identity"]["business_name"],
         "url": seo["canonical_url"],
         "image": og_abs,
-        "telephone": ct["phone"],
-        "email": ct["email"],
+        "telephone": contact["phone"],
+        "email": contact["email"],
         "priceRange": seo.get("price_range", "$$"),
-        "address": {"@type": "PostalAddress", "streetAddress": L["street"], "addressLocality": L["city"], "addressRegion": L["state"], "postalCode": L["zip"], "addressCountry": "US"},
-        "openingHoursSpecification": spec,
+        "address": {"@type": "PostalAddress", "streetAddress": location["street"], "addressLocality": location["city"], "addressRegion": location["state"], "postalCode": location["zip"], "addressCountry": "US"},
+        "openingHoursSpecification": hours_spec,
         "sameAs": same_as,
         "founder": {"@id": urljoin(seo["canonical_url"], "#stylist")},
         "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": s["name"], "description": s["description"]},
-                        **({"price": s["from_price"], "priceCurrency": "USD"} if s.get("from_price") is not None else {})} for s in c["services"]],
+                        **({"price": s["from_price"], "priceCurrency": "USD"} if s.get("from_price") is not None else {})} for s in content["services"]],
     }
-    if L.get("geo"):
-        biz["geo"] = {"@type": "GeoCoordinates", "latitude": L["geo"]["lat"], "longitude": L["geo"]["lng"]}
-    person = {"@type": "Person", "@id": urljoin(seo["canonical_url"], "#stylist"), "name": c["identity"]["stylist_name"],
-              "jobTitle": "Hairstylist & makeup artist", "worksFor": {"@id": biz["@id"]}, "sameAs": same_as}
-    return json.dumps({"@context": "https://schema.org", "@graph": [biz, person]}, ensure_ascii=False, separators=(",", ":"))
+    if location.get("geo"):
+        business["geo"] = {"@type": "GeoCoordinates", "latitude": location["geo"]["lat"], "longitude": location["geo"]["lng"]}
+    person = {"@type": "Person", "@id": urljoin(seo["canonical_url"], "#stylist"), "name": content["identity"]["stylist_name"],
+              "jobTitle": "Hairstylist & makeup artist", "worksFor": {"@id": business["@id"]}, "sameAs": same_as}
+    return json.dumps({"@context": "https://schema.org", "@graph": [business, person]}, ensure_ascii=False, separators=(",", ":"))
 
 
 def favicon_svg(letter, accent_ink):
@@ -372,90 +374,132 @@ def favicon_svg(letter, accent_ink):
 
 
 # ── assembly ───────────────────────────────────────────────────────────────
-def build(content_path: Path, release: bool, inline_out: Path | None):
-    errs, c = validate_content.validate(content_path, allow_placeholders=not release)
-    if errs:
-        print(f"{content_path.name} has {len(errs)} problem(s):\n" + "\n".join(errs))
-        sys.exit(1)
-    tpl = TEMPLATE.read_text(encoding="utf-8")
-    manifest: dict[str, str] = {}
-    sizes, og_rel = build_images(c, manifest)
-    seo = c["seo"]
-    canonical = seo["canonical_url"]
-    og_abs = urljoin(canonical, og_rel or seo["og_image_path"])
-    target = 'target="_blank" rel="noopener"'  # opens the vendor in a new tab on desktop; phones ignore _blank-in-same-app anyway
-    pal = palette(c.get("theme"))
+def build_stamp(content_path):
+    """Deterministic identity for this build: sha over the three inputs, date from
+    SOURCE_DATE_EPOCH (CI pins it to the commit time) or the newest input mtime — never the wall clock (I6)."""
+    template_text = TEMPLATE.read_text(encoding="utf-8")
+    source_epoch = int(os.environ.get("SOURCE_DATE_EPOCH")
+                       or max(path.stat().st_mtime for path in (TEMPLATE, content_path, Path(__file__))))
+    build_date = time.strftime("%Y-%m-%d", time.gmtime(source_epoch))
+    build_sha = hashlib.sha256(template_text.encode() + content_path.read_bytes()
+                               + Path(__file__).read_bytes()).hexdigest()[:12]
+    return template_text, build_date, build_sha
 
-    src_epoch = int(os.environ.get("SOURCE_DATE_EPOCH") or max(p.stat().st_mtime for p in (TEMPLATE, content_path, Path(__file__))))
-    build_date = time.strftime("%Y-%m-%d", time.gmtime(src_epoch))
-    sha_in = hashlib.sha256(tpl.encode() + content_path.read_bytes() + Path(__file__).read_bytes()).hexdigest()[:12]
 
-    nav = [("services", "Services"), ("gallery", "Work"), ("about", "About")]
-    if c.get("reviews"):
-        nav.append(("reviews", "Reviews"))
-    nav.append(("where", "Find me"))
-    if c.get("quote_form", {}).get("enabled") and c["quote_form"]["mode"] != "none":
-        nav.append(("quote", "Bridal quotes"))
-    footer_links = [f'<a href="#{i}">{t}</a>' for i, t in nav]
+def navigation(content):
+    """(anchor, label) pairs — only for sections that will actually render."""
+    entries = [("services", "Services"), ("gallery", "Work"), ("about", "About")]
+    if content.get("reviews"):
+        entries.append(("reviews", "Reviews"))
+    entries.append(("where", "Find me"))
+    if content.get("quote_form", {}).get("enabled") and content["quote_form"]["mode"] != "none":
+        entries.append(("quote", "Bridal quotes"))
+    return entries
 
-    wordmark = (f'<img src="{E(c["identity"]["logo_path"])}" alt="" height="34"> <span>{E(c["identity"]["wordmark_text"])}</span>'
-                if c["identity"].get("logo_path") else E(c["identity"]["wordmark_text"]))
+
+def fill_slots(content, sizes, og_abs, accent, build_date, build_sha, release):
+    """Every __SLOT__ value the template needs, all client text through escape()."""
+    seo, identity = content["seo"], content["identity"]
+    target = 'target="_blank" rel="noopener"'  # vendor opens in a new tab on desktop; phones ignore _blank-in-app anyway
+    nav_entries = navigation(content)
+    wordmark = (f'<img src="{escape(identity["logo_path"])}" alt="" height="34"> <span>{escape(identity["wordmark_text"])}</span>'
+                if identity.get("logo_path") else escape(identity["wordmark_text"]))
     credit = ('<span>site by <a href="https://github.com/casper3912" rel="noopener">Michael Martin</a></span>'
-              if c["flags"].get("credit") else "")
-    final_line = f"Online booking is open 24/7 — pick a time that works and I'll see you in {E(c['location']['city'])}."
-
-    slots = {
-        "SEO_TITLE": E(seo["title"]), "SEO_DESCRIPTION": E(seo["description"]), "CANONICAL": E(canonical),
-        "OG_IMAGE_ABS": E(og_abs), "FAVICON_SVG": favicon_svg(c["identity"]["wordmark_text"][:1].upper(), pal["C_ACCENT_INK"]),
-        "JSON_LD": json_ld(c, og_abs).replace("</", "<\\/"),
-        "BUSINESS_NAME": E(c["identity"]["business_name"]), "STYLIST_NAME": E(c["identity"]["stylist_name"]),
-        "WORDMARK": wordmark, "NAV_LINKS": "".join(f'<a href="#{i}">{t}</a>' for i, t in nav),
-        "BOOKING_URL": E(c["booking"]["url"]), "BOOKING_TARGET": target, "PHONE_E164": E(c["contact"]["phone"]),
-        "HERO": render_hero(c, sizes, target), "SERVICES": render_services(c, target), "GALLERY": render_gallery(c, sizes),
-        "ABOUT": render_about(c, sizes), "REVIEWS": render_reviews(c), "WHERE": render_where(c), "QUOTE": render_quote(c),
-        "FINAL_LINE": final_line, "CITY_STATE": f"{E(c['location']['city'])}, {E(c['location']['state'])}",
-        "FOOTER_LINKS": " · ".join(footer_links), "CREDIT": credit,
-        "BUILD_SHA": sha_in, "BUILD_DATE": build_date, "BUILD_YEAR": build_date[:4], "BUILD_MODE": "release" if release else "preview",
-        "CONTENT_JSON": json.dumps(c, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
-        "ACCENT_INK": pal["C_ACCENT_INK"], **pal,
+              if content["flags"].get("credit") else "")
+    return {
+        "SEO_TITLE": escape(seo["title"]), "SEO_DESCRIPTION": escape(seo["description"]),
+        "CANONICAL": escape(seo["canonical_url"]), "OG_IMAGE_ABS": escape(og_abs),
+        "FAVICON_SVG": favicon_svg(identity["wordmark_text"][:1].upper(), accent["C_ACCENT_INK"]),
+        "JSON_LD": json_ld(content, og_abs).replace("</", "<\\/"),
+        "BUSINESS_NAME": escape(identity["business_name"]), "STYLIST_NAME": escape(identity["stylist_name"]),
+        "WORDMARK": wordmark, "NAV_LINKS": "".join(f'<a href="#{anchor}">{label}</a>' for anchor, label in nav_entries),
+        "BOOKING_URL": escape(content["booking"]["url"]), "BOOKING_TARGET": target,
+        "PHONE_E164": escape(content["contact"]["phone"]),
+        "HERO": render_hero(content, sizes, target), "SERVICES": render_services(content, target),
+        "GALLERY": render_gallery(content, sizes), "ABOUT": render_about(content, sizes),
+        "REVIEWS": render_reviews(content), "WHERE": render_where(content), "QUOTE": render_quote(content),
+        "FINAL_LINE": f"Online booking is open 24/7 — pick a time that works and I'll see you in {escape(content['location']['city'])}.",
+        "CITY_STATE": f"{escape(content['location']['city'])}, {escape(content['location']['state'])}",
+        "FOOTER_LINKS": " · ".join(f'<a href="#{anchor}">{label}</a>' for anchor, label in nav_entries),
+        "CREDIT": credit, "BUILD_SHA": build_sha, "BUILD_DATE": build_date, "BUILD_YEAR": build_date[:4],
+        "BUILD_MODE": "release" if release else "preview",
+        "CONTENT_JSON": json.dumps(content, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+        "ACCENT_INK": accent["C_ACCENT_INK"], **accent,
     }
-    out = tpl
-    for k, v in slots.items():
-        out = out.replace(f"__{k}__", v)
-    out = "\n".join(line.rstrip() for line in out.split("\n"))  # no trailing whitespace (markup-lint), deterministic
-    leftover = sorted(set(re.findall(r"__[A-Z_]{3,}__", out)))
+
+
+def assemble_page(template_text, slots):
+    """Splice slots into the template; a leftover __SLOT__ is an error, never a passthrough."""
+    page = template_text
+    for slot_name, slot_value in slots.items():
+        page = page.replace(f"__{slot_name}__", slot_value)
+    page = "\n".join(line.rstrip() for line in page.split("\n"))  # no trailing whitespace (markup-lint), deterministic
+    leftover = sorted(set(re.findall(r"__[A-Z_]{3,}__", page)))
     if leftover:
         sys.exit(f"unfilled template slots: {leftover}")
+    return page
 
-    (HERE / "index.html").write_text(out, encoding="utf-8", newline="\n")
-    manifest["index.html"] = hashlib.sha256(out.encode("utf-8")).hexdigest()
+
+def write_seo_files(canonical, build_date, manifest):
     (HERE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {urljoin(canonical, 'sitemap.xml')}\n", encoding="utf-8")
     (HERE / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f'  <url><loc>{E(canonical)}</loc><lastmod>{build_date}</lastmod></url>\n</urlset>\n', encoding="utf-8")
-    for f in ("robots.txt", "sitemap.xml"):
-        manifest[f] = hashlib.sha256((HERE / f).read_bytes()).hexdigest()
+        f'  <url><loc>{escape(canonical)}</loc><lastmod>{build_date}</lastmod></url>\n</urlset>\n', encoding="utf-8")
+    for filename in ("robots.txt", "sitemap.xml"):
+        manifest[filename] = hashlib.sha256((HERE / filename).read_bytes()).hexdigest()
 
-    html_bytes = len(out.encode("utf-8"))
-    img_bytes = sum((IMG_OUT / Path(k).name).stat().st_size for k in manifest if k.startswith("img/"))
-    summary = {"build_sha": sha_in, "build_date": build_date, "mode": slots["BUILD_MODE"], "index_bytes": html_bytes,
-               "image_bytes_total": img_bytes, "images": {k: v for k, v in manifest.items() if k.startswith("img/")},
+
+def write_manifest(build_sha, build_date, mode, page_bytes, manifest):
+    image_bytes = sum((IMG_OUT / Path(key).name).stat().st_size for key in manifest if key.startswith("img/"))
+    summary = {"build_sha": build_sha, "build_date": build_date, "mode": mode, "index_bytes": page_bytes,
+               "image_bytes_total": image_bytes,
+               "images": {key: value for key, value in manifest.items() if key.startswith("img/")},
                "files": manifest}
     (HERE / "build-manifest.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return summary
 
+
+def write_inline_preview(page, manifest, inline_out):
+    """One emailable file: every img/ reference swapped for a data: URI."""
+    preview = page
+    for image_path in sorted({key for key in manifest if key.startswith("img/")}, key=len, reverse=True):
+        image_bytes = (HERE / image_path).read_bytes()
+        mime = "image/jpeg" if image_path.endswith(".jpg") else "image/webp"
+        preview = preview.replace(image_path, f"data:{mime};base64," + base64.b64encode(image_bytes).decode())
+    preview = preview.replace('<span class="badge" id="test-summary"',
+                              '<span class="badge" id="inline-note">emailable preview — images inlined</span> <span class="badge" id="test-summary"')
+    inline_out.write_text(preview, encoding="utf-8", newline="\n")
+    print(f"inline preview  {inline_out.name}: {len(preview.encode()):,} bytes (single file, images embedded)")
+
+
+def build(content_path: Path, release: bool, inline_out: Path | None):
+    errors, content = validate_content.validate(content_path, allow_placeholders=not release)
+    if errors:
+        print(f"{content_path.name} has {len(errors)} problem(s):\n" + "\n".join(errors))
+        sys.exit(1)
+    template_text, build_date, build_sha = build_stamp(content_path)
+    manifest: dict[str, str] = {}
+    sizes, og_rel = build_images(content, manifest)
+    canonical = content["seo"]["canonical_url"]
+    og_abs = urljoin(canonical, og_rel or content["seo"]["og_image_path"])
+    accent = palette(content.get("theme"))
+
+    slots = fill_slots(content, sizes, og_abs, accent, build_date, build_sha, release)
+    page = assemble_page(template_text, slots)
+
+    (HERE / "index.html").write_text(page, encoding="utf-8", newline="\n")
+    manifest["index.html"] = hashlib.sha256(page.encode("utf-8")).hexdigest()
+    write_seo_files(canonical, build_date, manifest)
+    page_bytes = len(page.encode("utf-8"))
+    summary = write_manifest(build_sha, build_date, slots["BUILD_MODE"], page_bytes, manifest)
     if inline_out:
-        inl = out
-        for k in sorted({k for k in manifest if k.startswith("img/")}, key=len, reverse=True):
-            data = (HERE / k).read_bytes()
-            mime = "image/jpeg" if k.endswith(".jpg") else "image/webp"
-            inl = inl.replace(k, f"data:{mime};base64," + base64.b64encode(data).decode())
-        inl = inl.replace('<span class="badge" id="test-summary"', '<span class="badge" id="inline-note">emailable preview — images inlined</span> <span class="badge" id="test-summary"')
-        inline_out.write_text(inl, encoding="utf-8", newline="\n")
-        print(f"inline preview  {inline_out.name}: {len(inl.encode()):,} bytes (single file, images embedded)")
+        write_inline_preview(page, manifest, inline_out)
 
-    print(f"built index.html: {html_bytes:,} bytes ({'OK' if html_bytes <= 120 * 1024 else 'OVER 120 KB BUDGET'}), sha256 {manifest['index.html'][:16]}…  build {sha_in} [{slots['BUILD_MODE']}]")
-    print(f"images: {len(summary['images'])} files, {img_bytes:,} bytes total; largest {max((HERE / k).stat().st_size for k in summary['images']):,} bytes")
-    if html_bytes > 120 * 1024:
+    print(f"built index.html: {page_bytes:,} bytes ({'OK' if page_bytes <= 120 * 1024 else 'OVER 120 KB BUDGET'}), "
+          f"sha256 {manifest['index.html'][:16]}…  build {build_sha} [{slots['BUILD_MODE']}]")
+    print(f"images: {len(summary['images'])} files, {summary['image_bytes_total']:,} bytes total; "
+          f"largest {max((HERE / key).stat().st_size for key in summary['images']):,} bytes")
+    if page_bytes > 120 * 1024:
         sys.exit(1)
 
 

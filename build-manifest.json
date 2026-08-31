@@ -1,6 +1,6 @@
 {
-  "build_date": "2026-08-31",
-  "build_sha": "f7c01b5a61f7",
+  "build_date": "2023-11-14",
+  "build_sha": "bfdd2e700b69",
   "files": {
     "img/g01-balayage-800.webp": "6dd2f909a936fe0511d56a9edd45d9cc8a6bfe8d6ab7db9783a7225333b8dc50",
     "img/g01-balayage.webp": "d9c7a260da4180cb3ba716601f0b228010cecd4c364adc33324dec7cddf9e5de",
@@ -21,9 +21,9 @@
     "img/og.jpg": "92dedd27a8c51b49dcba6211042d6cac152684187d3bd5693d44d24bd4ad1ea1",
     "img/portrait-800.webp": "5bd12c88f47b8d0fa440e5edb1820017bebd026c1f841269e002871d8b044f42",
     "img/portrait.webp": "708749e999a981697a0b51efb9a34b056611a132178129db28d0c8576ab80580",
-    "index.html": "c36f65a7f34fd3e9acd5e15c2f17831f462cd7be30584cc6f2f4cfc31987f9fa",
+    "index.html": "3704e4190efdf9ef176e74fa5a8b75bc3b870f1cdda4d82f79d655615900817e",
     "robots.txt": "e9082eb89817c2a629bc7821b29541aa3dd0848c6dc9a8874fb53dc82b5f2f81",
-    "sitemap.xml": "91ee5300e4da919d39a4f9803233098d076f750a77a66833ae90fc54732b901d"
+    "sitemap.xml": "4cd061245eda0a0a2fa72bd498e44da0ab5b12f26d5960fb1fe2f1b91b83d779"
   },
   "image_bytes_total": 181403,
   "images": {
@@ -47,6 +47,6 @@
     "img/portrait-800.webp": "5bd12c88f47b8d0fa440e5edb1820017bebd026c1f841269e002871d8b044f42",
     "img/portrait.webp": "708749e999a981697a0b51efb9a34b056611a132178129db28d0c8576ab80580"
   },
-  "index_bytes": 57725,
+  "index_bytes": 58170,
   "mode": "preview"
 }

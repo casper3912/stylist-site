@@ -79,8 +79,8 @@ const t = (name, pass, detail = '') => { results.push({ name, pass, detail }); c
   await page.locator('.grid .tile').nth(2).scrollIntoViewIfNeeded();
   await page.locator('.grid .tile').nth(2).click();
   // CI runner caught a race here (ledger #19): measure only once the full-size image has actually decoded.
-  await page.waitForFunction(() => { const i = document.getElementById('lb-img'); return i.complete && i.naturalWidth > 1; }, null, { timeout: 5000 });
-  const lbBox = await page.locator('#lb-img').boundingBox();
+  await page.waitForFunction(() => { const i = document.getElementById('lightbox-img'); return i.complete && i.naturalWidth > 1; }, null, { timeout: 5000 });
+  const lbBox = await page.locator('#lightbox-img').boundingBox();
   t('M10 lightbox renders the photo with nonzero box', !!lbBox && lbBox.width > 100 && lbBox.height > 100, JSON.stringify(lbBox));
   await page.screenshot({ path: path.join(SHOTS, '390-lightbox.png') });
   await page.keyboard.press('Escape');
