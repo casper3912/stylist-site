@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0"><title>Stylist-Site Field Manual</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#FBF8F5;--surface:#FFFFFF;--ink:#27201F;--muted:#6E625F;--line:#E8DDD6;--code-bg:#F4EDE7;
+  --accent:#8E4A58;--accent-soft:#F5E7E9;
+  --good:#1E6B3C;--good-bg:#E7F3EB;--bad:#8A2626;--bad-bg:#F8E9E9;--warn:#7A5200;--warn-bg:#F6EDD9;
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;
+  --track:#EBE2DB;
+  --display:'Fraunces',Georgia,serif;--body:'Public Sans',-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1F1A18;--surface:#292321;--ink:#EFE7E2;--muted:#A99C95;--line:#3B322E;--code-bg:#322B27;
+    --accent:#D79BA6;--accent-soft:#3A2C2F;
+    --good:#7FC796;--good-bg:#22382A;--bad:#E08B8B;--bad-bg:#3D2626;--warn:#D9B36A;--warn-bg:#3A3120;
+    --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#008300;
+    --track:#3B332F;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1F1A18;--surface:#292321;--ink:#EFE7E2;--muted:#A99C95;--line:#3B322E;--code-bg:#322B27;
+  --accent:#D79BA6;--accent-soft:#3A2C2F;
+  --good:#7FC796;--good-bg:#22382A;--bad:#E08B8B;--bad-bg:#3D2626;--warn:#D9B36A;--warn-bg:#3A3120;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#008300;
+  --track:#3B332F;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--display);font-weight:500;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .5rem}
+h1{font-size:clamp(2rem,5vw,3rem)}
+h2{font-size:clamp(1.5rem,3.5vw,2.05rem);margin-top:0}
+h3{font-size:1.22rem;margin-top:2rem}
+h4{font-family:var(--body);font-weight:600;font-size:1rem;margin-top:1.5rem}
+p{margin:0 0 1rem;max-width:70ch}
+li{max-width:66ch;margin-bottom:.35rem}
+code,pre{font-family:var(--mono);font-size:.855em}
+code{background:var(--code-bg);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.9rem 1.1rem;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0}
+.eyebrow{display:block;font-size:.74rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:.6rem}
+.wrap{display:grid;grid-template-columns:1fr;gap:0 3rem;width:min(100% - 2.5rem,1160px);margin-inline:auto}
+main{min-width:0}
+section{padding:2.6rem 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.toc{display:none}
+@media (min-width:980px){
+  .wrap{grid-template-columns:215px 1fr}
+  .toc{display:block;position:sticky;top:1.5rem;align-self:start;padding:1.4rem 0;font-size:.86rem}
+  .toc ol{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+  .toc a{color:var(--muted);text-decoration:none}
+  .toc a:hover{color:var(--accent)}
+  .toc .h{font-family:var(--display);font-size:1.05rem;color:var(--ink);margin-bottom:.75rem}
+}
+header.hero{padding:3.2rem 0 2.4rem;border-bottom:1px solid var(--line)}
+.hero .sub{font-size:1.1rem;color:var(--muted);max-width:62ch}
+.facts{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:1.4rem;font-size:.85rem}
+.facts span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;white-space:nowrap}
+.facts b{font-weight:600}
+.facts code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:1rem 0 1.5rem}
+th{text-align:left;font-weight:600;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+th,td{padding:.55rem .75rem .55rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.tablewrap table{min-width:640px}
+figure{margin:1.6rem 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.4rem 1.5rem}
+figure.diagram{padding:1.6rem}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:.9rem;max-width:75ch}
+figcaption b{color:var(--ink);font-weight:600}
+svg{max-width:100%;height:auto;display:block}
+.chip{display:inline-block;font-size:.74rem;font-weight:600;border-radius:999px;padding:.12rem .55rem;letter-spacing:.03em;white-space:nowrap}
+.chip.good{color:var(--good);background:var(--good-bg)}
+.chip.bad{color:var(--bad);background:var(--bad-bg)}
+.chip.warn{color:var(--warn);background:var(--warn-bg)}
+.chip.tag{color:var(--accent);background:var(--accent-soft)}
+.callout{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:.9rem 1.2rem;margin:1.2rem 0;max-width:72ch}
+.callout p{margin:0}
+/* charts (HTML bars) */
+.chart{display:grid;gap:.55rem;font-size:.86rem}
+.crow{display:grid;grid-template-columns:170px 1fr 66px;align-items:center;gap:.75rem}
+.crow .lbl{color:var(--ink);font-weight:500;text-align:right}
+.crow .val{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.track{position:relative;height:16px;background:var(--track);border-radius:4px 4px 4px 4px;overflow:visible}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--s1);border-radius:4px 4px 4px 4px;min-width:2px}
+.fill.acc{background:var(--s1)}
+.marker{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);opacity:.75}
+.marker-lbl{position:absolute;top:-1.45rem;font-size:.72rem;color:var(--muted);white-space:nowrap;transform:translateX(-50%)}
+.marker-lbl.below{top:auto;bottom:-1.5rem}
+.stack{display:flex;gap:2px;height:30px;border-radius:6px;overflow:hidden;margin:1.6rem 0 .8rem}
+.stack div{min-width:3px}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:.4rem;vertical-align:-1px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.8rem;margin:1.2rem 0}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem}
+.tile .n{font-family:var(--display);font-size:1.9rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .t{font-size:.78rem;color:var(--muted);margin-top:.2rem}
+.tile .d{font-size:.74rem;color:var(--muted)}
+.filetree{font-family:var(--mono);font-size:.82rem;line-height:1.75;overflow-x:auto}
+.filetree i{font-style:normal;color:var(--muted)}
+.runbook dt{font-weight:600;margin-top:1.1rem}
+.runbook dd{margin:0 0 .4rem;max-width:70ch}
+kbd{font-family:var(--mono);font-size:.8em;background:var(--code-bg);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:.05em .4em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media print{.toc{display:none}}
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <div class="h">Field Manual</div>
+  <ol>
+    <li><a href="#thesis">1 · What this is</a></li>
+    <li><a href="#map">2 · System map</a></li>
+    <li><a href="#repo">3 · Repo map</a></li>
+    <li><a href="#contract">4 · Content contract</a></li>
+    <li><a href="#build">5 · Build internals</a></li>
+    <li><a href="#runtime">6 · Page runtime</a></li>
+    <li><a href="#verify">7 · Verification stack</a></li>
+    <li><a href="#ci">8 · CI &amp; deploy</a></li>
+    <li><a href="#invariants">9 · Invariants</a></li>
+    <li><a href="#runbook">10 · Runbook</a></li>
+    <li><a href="#failures">11 · Failure modes</a></li>
+    <li><a href="#colophon">12 · Colophon</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="eyebrow">Maintainer documentation · stylist-site</span>
+  <h1>Stylist-Site Field Manual</h1>
+  <p class="sub">Everything a maintaining engineer needs to hold this project: how the build stays byte-deterministic, what each verification layer actually certifies, which files the client touches, and what must never enter the tree. All figures are measured from the shipped build, not aspirational.</p>
+  <div class="facts">
+    <span>Live: <b><a href="https://casper3912.github.io/stylist-site/">casper3912.github.io/stylist-site</a></b></span>
+    <span>Repo: <b><a href="https://github.com/casper3912/stylist-site">casper3912/stylist-site</a></b></span>
+    <span>Build <code>f7c01b5a61f7</code> · <b>preview</b> mode</span>
+    <span><b>57,725 B</b> HTML · <b>181,403 B</b> images</span>
+    <span>Measured <b>2026-08-31</b></span>
+  </div>
+</header>
+
+<section id="thesis">
+  <span class="eyebrow">1 · What this is</span>
+  <h2>A brochure with one job, and a hard boundary</h2>
+  <p>This is the marketing site for a solo hairstylist + makeup artist in Avon, Indiana, built as a barter engagement (websites for hair services). The architecture rests on one decomposition: everything business-critical about a stylist's operation — calendar, deposits, no-show fees, reminders, card payments — lives in a <b>rented booking vendor</b> (Square, GlossGenius, Vagaro, Fresha). The site is a static brochure whose only job is to convert a visitor into a click on the <b>Book</b> button. Every design decision downstream follows from that.</p>
+  <p>Three properties define the house format, inherited from the owner's prior single-file projects (<code>ai-productivity-evidence-graph</code>, <code>dndAlignmentWebsite</code>):</p>
+  <ul>
+    <li><b>Single file, zero network.</b> <code>index.html</code> inlines all CSS and JS; only <code>/img/*</code> is referenced, by relative path. With all flags off the page makes <em>zero</em> requests to any host — enforced by a real Chromium request log, not by convention.</li>
+    <li><b>Content is data.</b> Every string a human would ever change lives in <code>content.json</code>. The template contains no client text. The client edits one JSON file from her phone; a GitHub Action rebuilds, re-verifies, and deploys — or fails loudly in plain English and leaves the live site untouched.</li>
+    <li><b>Self-verifying artifact.</b> The page ships its own 42-test suite that runs on load and prints a PASS/FAIL badge in the colophon. Four more oracle layers wrap it (§7). Two consecutive builds from identical inputs are byte-identical, and the served file's sha256 must equal the manifest.</li>
+  </ul>
+  <div class="callout"><p><b>The one rule that outranks the others:</b> no code in this repo may create, read, or modify appointments or payments (invariant I1). If a change you're planning touches booking state, the answer is a link to the vendor, not code.</p></div>
+  <p>The current deployment is a <b>placeholder demo</b>: every name, photo, and contact detail is synthetic (<code>CLIENT_NAME</code>, gradient sample photos). Real client content enters only at GATE-1 (§9), and the badge will say <span class="chip warn">PREVIEW</span> until it does.</p>
+</section>
+
+<section id="map">
+  <span class="eyebrow">2 · System map</span>
+  <h2>How a change becomes a deployed page</h2>
+  <figure class="diagram">
+    <svg viewBox="0 0 940 470" role="img" aria-label="Data flow: three inputs feed build.py, which emits the site files; a push runs CI verification and deploys to GitHub Pages; the client edits content.json via the GitHub web UI; the Book button links out to the rented booking vendor, which sits outside a boundary the site never crosses.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g fill="none" stroke="currentColor" stroke-width="1.3" font-family="Public Sans,sans-serif" font-size="12.5">
+        <!-- inputs -->
+        <rect x="20" y="30" width="170" height="46" rx="8"/>
+        <text x="105" y="49" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">content.json</text>
+        <text x="105" y="65" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">the only client-edited file</text>
+        <rect x="20" y="96" width="170" height="46" rx="8"/>
+        <text x="105" y="115" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">img-src/ photos</text>
+        <text x="105" y="131" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">phone photos, any size</text>
+        <rect x="20" y="162" width="170" height="46" rx="8"/>
+        <text x="105" y="181" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">template.html</text>
+        <text x="105" y="197" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">zero client text</text>
+        <!-- build -->
+        <rect x="285" y="88" width="150" height="70" rx="8" stroke-width="2"/>
+        <text x="360" y="116" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">build.py</text>
+        <text x="360" y="134" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">validate · render · encode</text>
+        <line x1="190" y1="53" x2="278" y2="103" marker-end="url(#ar)"/>
+        <line x1="190" y1="119" x2="278" y2="121" marker-end="url(#ar)"/>
+        <line x1="190" y1="185" x2="278" y2="141" marker-end="url(#ar)"/>
+        <!-- outputs -->
+        <rect x="510" y="30" width="185" height="52" rx="8"/>
+        <text x="602" y="50" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">index.html + img/*.webp</text>
+        <text x="602" y="67" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">+ robots, sitemap, og.jpg</text>
+        <rect x="510" y="98" width="185" height="40" rx="8"/>
+        <text x="602" y="122" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">build-manifest.json</text>
+        <rect x="510" y="154" width="185" height="40" rx="8" stroke-dasharray="4 3"/>
+        <text x="602" y="172" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">preview.html</text>
+        <text x="602" y="187" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">--inline: emailable, images embedded</text>
+        <line x1="435" y1="106" x2="503" y2="62" marker-end="url(#ar)"/>
+        <line x1="435" y1="120" x2="503" y2="118" marker-end="url(#ar)"/>
+        <line x1="435" y1="140" x2="503" y2="170" marker-end="url(#ar)"/>
+        <text x="470" y="94" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">writes</text>
+        <text x="470" y="112" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">sha256 each</text>
+        <!-- CI -->
+        <rect x="510" y="240" width="185" height="56" rx="8" stroke-width="2"/>
+        <text x="602" y="262" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">GitHub Action</text>
+        <text x="602" y="279" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">rebuild ×2 · verify L0–L3</text>
+        <line x1="602" y1="200" x2="602" y2="233" marker-end="url(#ar)"/>
+        <text x="614" y="222" stroke="none" fill="currentColor" opacity=".65" font-size="11">git push</text>
+        <rect x="510" y="330" width="185" height="46" rx="8"/>
+        <text x="602" y="349" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">GitHub Pages</text>
+        <text x="602" y="366" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">served sha ≡ manifest sha</text>
+        <line x1="602" y1="296" x2="602" y2="323" marker-end="url(#ar)"/>
+        <text x="617" y="315" stroke="none" fill="currentColor" opacity=".65" font-size="11">only if green</text>
+        <!-- client loop -->
+        <rect x="20" y="310" width="185" height="56" rx="8"/>
+        <text x="112" y="332" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">Client, on her phone</text>
+        <text x="112" y="349" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">GitHub web editor</text>
+        <path d="M 112 310 C 112 220, 60 130, 96 82" fill="none" marker-end="url(#ar)"/>
+        <text x="52" y="235" stroke="none" fill="currentColor" opacity=".65" font-size="11">edits prices,</text>
+        <text x="52" y="250" stroke="none" fill="currentColor" opacity=".65" font-size="11">hours, photos</text>
+        <line x1="205" y1="338" x2="503" y2="278" marker-end="url(#ar)"/>
+        <text x="345" y="296" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">commit triggers</text>
+        <!-- rented layer -->
+        <g>
+          <rect x="760" y="240" width="160" height="136" rx="10" stroke-dasharray="6 4"/>
+          <text x="840" y="264" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">Booking vendor</text>
+          <text x="840" y="284" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">calendar · deposits</text>
+          <text x="840" y="300" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">reminders · payments</text>
+          <text x="840" y="332" text-anchor="middle" stroke="none" fill="currentColor" font-size="11" opacity=".8">RENTED — the site</text>
+          <text x="840" y="347" text-anchor="middle" stroke="none" fill="currentColor" font-size="11" opacity=".8">never crosses this line (I1)</text>
+        </g>
+        <line x1="695" y1="353" x2="753" y2="330" stroke-dasharray="2 3" marker-end="url(#ar)"/>
+        <text x="726" y="322" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">Book → link only</text>
+      </g>
+    </svg>
+    <figcaption><b>The whole system in one pass.</b> Three inputs are compiled by <code>build.py</code> into the deployable set; a push re-runs the build twice (byte-determinism check) plus four verification layers before Pages ever sees it. The client's edit loop never touches HTML, and the booking vendor is a link target, never a dependency — visitors leave the site to book, which is the point.</figcaption>
+  </figure>
+  <p>Two consequences worth internalizing. First, <b>there is no server</b>: the "today" highlight in the hours table, the lightbox, and the mailto quote form are all client-side; nothing to patch, rotate, or monitor beyond GitHub Pages itself. Second, <b>the built artifacts are committed</b> (<code>index.html</code>, <code>img/</code>): the repo state you can diff locally is exactly what CI must reproduce, which is what makes drift visible.</p>
+</section>
+
+<section id="repo">
+  <span class="eyebrow">3 · Repo map</span>
+  <h2>Sixty-three tracked files, six that matter daily</h2>
+  <figure>
+    <div class="filetree">stylist-site/
+├─ <b>content.example.json</b>   <i>← the content contract instance (becomes content.json at GATE-1)</i>
+├─ content.schema.json    <i>JSON Schema draft-07 for it</i>
+├─ <b>validate_content.py</b>    <i>schema + cross-field rules; plain-language errors; exit 0/1/2</i>
+├─ <b>template.html</b>          <i>CSS + JS + self-test suite; __SLOT__ markers; zero client text</i>
+├─ <b>build.py</b>               <i>the compiler: validate → images → render → assemble → manifest</i>
+├─ make_placeholders.py   <i>synthetic photos w/ EXIF traps; delete at GATE-1</i>
+├─ index.html · img/ · robots.txt · sitemap.xml · build-manifest.json   <i>build outputs, committed</i>
+├─ preview.html           <i>single emailable file, images as data: URIs (~858 KB)</i>
+├─ tests/                 <i>66 pytest + hypothesis tests (validator, renderers, images, whole-build)</i>
+├─ verify/
+│  ├─ check-constraints.mjs   <i>L0 — invariants as regexes over bytes (29 checks)</i>
+│  ├─ verify.js               <i>L1 — jsdom: embedded suite + 13 structural checks</i>
+│  ├─ verify-visual.js        <i>L2 — Playwright: layout, network log, axe, screenshots (28 checks)</i>
+│  ├─ lighthouse.sh           <i>L3 — thresholds P≥90 A≥95 BP≥90 SEO≥90</i>
+│  └─ stylist-verify.json     <i>16-step flow pipeline (needs personalAgentLoopTools)</i>
+├─ docs/                  <i>intake-form · vendor-recommendation · client-guide · gbp-checklist</i>
+│  └─ <b>oracle_gap_ledger.md</b>  <i>19 entries: every defect one layer caught and another missed</i>
+├─ .github/workflows/build-verify-publish.yml   <i>the whole CI story (§8)</i>
+└─ pytest.ini · mypy.ini · pyproject.toml · requirements.txt · package.json   <i>pinned tooling</i></div>
+    <figcaption><b>Bold files are the daily surface.</b> The client only ever touches <code>content.json</code> and <code>img-src/</code>; an engineer's changes almost always land in <code>template.html</code> or <code>build.py</code>, and every such change must survive §7 unchanged or extend it.</figcaption>
+  </figure>
+</section>
+
+<section id="contract">
+  <span class="eyebrow">4 · Content contract</span>
+  <h2>content.json is the API; the validator is its error message</h2>
+  <p>The schema (<code>content.schema.json</code>, draft-07, <code>additionalProperties:false</code> throughout) covers ten field groups. What the schema can't express, <code>cross_field_rules()</code> in <code>validate_content.py</code> does — and every message is written for a stylist reading a CI log on her phone, not for you. That's a hard requirement, tested by <code>test_messages_are_plain_language</code>: no raw jsonschema phrasing may leak.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Group</th><th>What it drives</th><th>Rules beyond the schema</th></tr>
+    <tr><td><code>identity</code></td><td>wordmark, H1 tagline, hero lede</td><td><code>hero_lede</code> optional ≤160 chars; falls back to <code>about.paragraphs[0]</code></td></tr>
+    <tr><td><code>theme</code></td><td>palette preset (rose-gold · sage · charcoal) or <code>accent_hex</code></td><td>build <b>refuses</b> any palette below WCAG 4.5:1 (§5)</td></tr>
+    <tr><td><code>contact</code></td><td>tel:/mailto: links, socials, JSON-LD</td><td>phone must be E.164; email format-checked</td></tr>
+    <tr><td><code>location</code></td><td>address block, hours table, JSON-LD <code>openingHoursSpecification</code></td><td>all 7 days required; free text like “closed” / “by appointment” is legal</td></tr>
+    <tr><td><code>booking</code></td><td>every Book CTA href; optional embed snippet</td><td>link mode: URL must sit on the declared vendor's real domain; embed mode requires a snippet</td></tr>
+    <tr><td><code>services[]</code></td><td>price cards; bookable rows link to <code>booking.url</code>, quoted rows to <code>#quote</code></td><td>each needs <code>from_price</code> or a <code>price_display</code> like “consultation”</td></tr>
+    <tr><td><code>gallery[]</code></td><td>grid + lightbox + hero image + og.jpg source</td><td>≥6 items, ≥3 <code>featured</code>, alt ≥8 chars — photo rights (P10) are a human checkbox, never verified by code</td></tr>
+    <tr><td><code>reviews[]</code></td><td>quote cards (section disappears when empty)</td><td>author must be “First L.”; date <code>YYYY-MM</code></td></tr>
+    <tr><td><code>quote_form</code></td><td>bridal/event quote path</td><td><code>mailto</code> (default, zero infrastructure) or <code>formspree</code> (needs endpoint)</td></tr>
+    <tr><td><code>seo</code> / <code>flags</code></td><td>title/description/canonical, schema type, credit line, analytics &amp; Instagram-embed opt-ins</td><td>description 70–155 chars; analytics needs an id; everything network-touching defaults <b>off</b></td></tr>
+  </table></div>
+  <p>The validator has two modes: default (placeholders allowed) and <code>--no-placeholders</code>, the GATE-1 gate that greps the serialized content for <code>CLIENT_NAME</code>, <code>example.com</code>, and friends. CI picks release mode automatically the moment a real <code>content.json</code> exists next to the example (§8).</p>
+</section>
+
+<section id="build">
+  <span class="eyebrow">5 · Build internals</span>
+  <h2>One compiler, three guarantees</h2>
+  <h3>Determinism (I6)</h3>
+  <p>Identical inputs must produce identical bytes, and CI proves it by building twice and diffing manifests. The three things that historically break byte-identity in this portfolio (documented in the owner's <code>PIPELINE.md</code>) are all pinned here:</p>
+  <ul>
+    <li><b>No wall clock.</b> The colophon date comes from <code>SOURCE_DATE_EPOCH</code> (CI sets it to the commit timestamp) or, locally, the newest input mtime. The build sha is <code>sha256(template ∥ content ∥ build.py)[:12]</code> — no timestamps enter it.</li>
+    <li><b>No newline translation.</b> Every derived write pins <code>newline="\n"</code>, and <code>.gitattributes</code> ships <code>* -text</code> so a Windows checkout can't reintroduce CRLF.</li>
+    <li><b>Pinned encoders.</b> Image bytes depend on Pillow/libwebp versions; <code>requirements.txt</code> pins Pillow, and the manifest records a sha per file so any drift is visible rather than silent.</li>
+  </ul>
+  <h3>The image pipeline (WS3 / I5)</h3>
+  <p>Client photos are hostile input: arbitrary size, EXIF orientation, and — the one that matters legally — GPS coordinates of the suite where a customer was photographed. <code>process_image()</code> handles each source as: <code>exif_transpose</code> (honor rotation <em>first</em>) → <code>convert("RGB")</code> (drops EXIF/ICC wholesale) → resize to 1600px and 800px long-edge → WebP at q82, stepping down by 6 until ≤200 KB, hard-failing at q40 → re-open and <b>assert no EXIF survived</b>. The placeholder generator deliberately arms two traps — one source carries GPS, one carries Orientation=6 — so the strip path is tested by construction, not assumed. <code>og.jpg</code> (1200×630, for link unfurls) is JPEG because OG scrapers don't all take WebP.</p>
+  <h3>The palette guard</h3>
+  <p><code>palette()</code> computes WCAG relative-luminance contrast for four pairs (accent-ink on background, white on accent-ink, muted on background, accent-ink on the highlight tint) and <b>exits the build</b> if any is under 4.5:1. A hypothesis property test throws random hex overrides at it and asserts the dichotomy: either the palette is accepted and passes AA, or the build refuses — never a silently bad palette. This is why Lighthouse accessibility is 100 by construction.</p>
+  <h3>Where the bytes live</h3>
+  <div class="tiles">
+    <div class="tile"><div class="n">57,725</div><div class="t">index.html bytes</div><div class="d">of 122,880 budget (47%)</div></div>
+    <div class="tile"><div class="n">181,403</div><div class="t">image bytes, 19 files</div><div class="d">largest 14,300 B (cap 200 KB each)</div></div>
+    <div class="tile"><div class="n">858 KB</div><div class="t">preview.html</div><div class="d">single emailable file, budget-exempt</div></div>
+  </div>
+  <figure>
+    <div class="chart" style="margin-top:1.4rem">
+      <div class="crow">
+        <span class="lbl">index.html</span>
+        <span class="track" style="height:20px">
+          <span class="fill acc" style="width:47%"></span>
+          <span class="marker" style="left:100%"></span>
+          <span class="marker-lbl" style="left:100%">120 KB budget (P7)</span>
+        </span>
+        <span class="val">57.7 KB</span>
+      </div>
+    </div>
+    <div class="stack" aria-hidden="true">
+      <div style="flex:31.7;background:var(--s1)" title="Markup 31.7%"></div>
+      <div style="flex:23.5;background:var(--s2)" title="CSS 23.5%"></div>
+      <div style="flex:17.8;background:var(--s3)" title="Self-test suite 17.8%"></div>
+      <div style="flex:10.7;background:var(--s4)" title="App JS 10.7%"></div>
+      <div style="flex:10.7;background:var(--s5)" title="content copy 10.7%"></div>
+      <div style="flex:5.6;background:var(--s6)" title="JSON-LD 5.6%"></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--s1)"></i>Markup 31.7%</span>
+      <span><i style="background:var(--s2)"></i>CSS 23.5%</span>
+      <span><i style="background:var(--s3)"></i>Self-test suite 17.8%</span>
+      <span><i style="background:var(--s4)"></i>App JS 10.7%</span>
+      <span><i style="background:var(--s5)"></i>content.json copy 10.7%</span>
+      <span><i style="background:var(--s6)"></i>JSON-LD 5.6%</span>
+    </div>
+    <figcaption><b>Half the budget is still free, and a third of what's spent is verification.</b> The self-test suite (17.8%) plus the embedded content copy it tests against (10.7%) cost ~16.5 KB — the price of a page that can vouch for itself offline. Real client content will grow Markup and the content copy; the ~65 KB of headroom is why the 120 KB ceiling is not a near-term concern.</figcaption>
+  </figure>
+</section>
+
+<section id="runtime">
+  <span class="eyebrow">6 · Page runtime</span>
+  <h2>What the inline JS actually does</h2>
+  <p>One IIFE, ~16 KB, no libraries, no storage, no network. Five responsibilities:</p>
+  <ul>
+    <li><b>Hours highlight</b> — marks today's <code>&lt;tr data-day&gt;</code> from <code>Date().getDay()</code>. Pure client-side; no timezone logic because the audience is one Indiana suite.</li>
+    <li><b>Lightbox</b> — ~40 lines: open on tile click, ←/→ navigate, <kbd>Esc</kbd> closes, focus is trapped inside the dialog and returned to the opening tile, body scroll locked. Every one of those clauses is asserted at two layers because each has already regressed once.</li>
+    <li><b>Mailto quote builder</b> — serializes the form into a prefilled <code>mailto:</code> (subject “Makeup quote request — {date}”). Zero infrastructure. Exposed as <code>window.__quoteHref()</code> solely because headless Chromium aborts mailto navigations invisibly (ledger #5).</li>
+    <li><b>Lazy booking embed</b> — only when <code>booking.mode="embed"</code>: the vendor snippet mounts on the <em>first Book tap</em>, never on load, so the zero-network invariant holds for every visitor who doesn't book. Default is plain link-out.</li>
+    <li><b>Self-test suite</b> — 42 assertions comparing the DOM against the embedded content copy: sections present iff content is non-empty, every CTA href equals <code>booking.url</code>, the network allowlist, alt/label coverage, JSON-LD ↔ footer NAP consistency, lightbox behavior, hermeticity (no scroll/hash/focus leak). Results render into the colophon.</li>
+  </ul>
+  <div class="tablewrap"><table>
+    <tr><th>Colophon badge</th><th>Meaning</th><th>Correct reaction</th></tr>
+    <tr><td><span class="chip warn">PASS · PREVIEW</span></td><td>All tests green, placeholder content, preview build</td><td>Normal until GATE-1</td></tr>
+    <tr><td><span class="chip good">PASS n/n</span></td><td>All tests green on a release build</td><td>The desired end state</td></tr>
+    <tr><td><span class="chip bad">FAIL</span></td><td>An assertion failed <em>in the visitor's browser</em></td><td>Open the “self-test report” disclosure under the badge; it names the failing assertion. This should be impossible past CI — treat as a §11 incident</td></tr>
+  </table></div>
+</section>
+
+<section id="verify">
+  <span class="eyebrow">7 · Verification stack</span>
+  <h2>Six oracles, because each one is blind somewhere</h2>
+  <p>The project's core engineering conviction, inherited from the evidence-graph postmortem: <em>a test that passes in one environment certifies nothing about another</em>. So verification is layered, each layer chosen for what the others cannot see, and every miss is written down in <code>docs/oracle_gap_ledger.md</code> — 19 entries and counting.</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 940 405" role="img" aria-label="Six verification layers stacked from static bytes to live CI, each annotated with what it certifies and what it is blind to.">
+      <g fill="none" stroke="currentColor" stroke-width="1.3" font-family="Public Sans,sans-serif" font-size="12.5">
+        <!-- rows -->
+        <g>
+          <rect x="20" y="20" width="235" height="48" rx="8"/>
+          <text x="34" y="40" stroke="none" fill="currentColor" font-weight="600">L0 · check-constraints.mjs</text>
+          <text x="34" y="57" stroke="none" fill="currentColor" opacity=".65" font-size="11">29 regex checks over raw bytes</text>
+          <text x="280" y="40" stroke="none" fill="currentColor" font-size="12">sees: forbidden tokens — script src, @font-face, fetch(), storage, EXIF chunks, size budget</text>
+          <text x="280" y="57" stroke="none" fill="currentColor" opacity=".6" font-size="12">blind: anything that requires executing the page</text>
+        </g>
+        <g>
+          <rect x="20" y="82" width="235" height="48" rx="8"/>
+          <text x="34" y="102" stroke="none" fill="currentColor" font-weight="600">pytest + hypothesis · 66 tests</text>
+          <text x="34" y="119" stroke="none" fill="currentColor" opacity=".65" font-size="11">build.py &amp; validator, unit + property</text>
+          <text x="280" y="102" stroke="none" fill="currentColor" font-size="12">sees: every validation rule, escaping, JSON-LD hours parser, EXIF traps, determinism</text>
+          <text x="280" y="119" stroke="none" fill="currentColor" opacity=".6" font-size="12">blind: the rendered page entirely — it tests the compiler, not the output</text>
+        </g>
+        <g>
+          <rect x="20" y="144" width="235" height="48" rx="8"/>
+          <text x="34" y="164" stroke="none" fill="currentColor" font-weight="600">L1 · verify.js (jsdom)</text>
+          <text x="34" y="181" stroke="none" fill="currentColor" opacity=".65" font-size="11">runs the page's own 42-test suite + 13 structural</text>
+          <text x="280" y="164" stroke="none" fill="currentColor" font-size="12">sees: DOM logic, content↔DOM agreement, the suite itself passing</text>
+          <text x="280" y="181" stroke="none" fill="currentColor" opacity=".6" font-size="12">blind: layout — jsdom has no boxes, no pixels, no viewport (ledger #4)</text>
+        </g>
+        <g>
+          <rect x="20" y="206" width="235" height="48" rx="8"/>
+          <text x="34" y="226" stroke="none" fill="currentColor" font-weight="600">L2 · verify-visual.js (Playwright)</text>
+          <text x="34" y="243" stroke="none" fill="currentColor" opacity=".65" font-size="11">28 checks · 4 viewports · axe ×2</text>
+          <text x="280" y="226" stroke="none" fill="currentColor" font-size="12">sees: real request log (zero network), CTA above the fold, tap targets, deterministic screenshots</text>
+          <text x="280" y="243" stroke="none" fill="currentColor" opacity=".6" font-size="12">blind: its own timing assumptions — the CI runner exposed a decode race it never saw locally (#19)</text>
+        </g>
+        <g>
+          <rect x="20" y="268" width="235" height="48" rx="8"/>
+          <text x="34" y="288" stroke="none" fill="currentColor" font-weight="600">L3 · Lighthouse mobile</text>
+          <text x="34" y="305" stroke="none" fill="currentColor" opacity=".65" font-size="11">gates: P≥90 · A≥95 · BP≥90 · SEO≥90</text>
+          <text x="280" y="288" stroke="none" fill="currentColor" font-size="12">sees: LCP/CLS/TBT, best-practice rules outside axe's WCAG tags (#6, #14)</text>
+          <text x="280" y="305" stroke="none" fill="currentColor" opacity=".6" font-size="12">blind: correctness — a beautiful wrong page scores 100</text>
+        </g>
+        <g>
+          <rect x="20" y="330" width="235" height="48" rx="8" stroke-dasharray="5 4"/>
+          <text x="34" y="350" stroke="none" fill="currentColor" font-weight="600">agentloop skills (owner's toolkit)</text>
+          <text x="34" y="367" stroke="none" fill="currentColor" opacity=".65" font-size="11">flow pipeline · 16 steps</text>
+          <text x="280" y="350" stroke="none" fill="currentColor" font-size="12">sees: validator-class defects, dead anchors, screenshot flake, mutation-testing gaps — found 6 of 15 defects</text>
+          <text x="280" y="367" stroke="none" fill="currentColor" opacity=".6" font-size="12">not in CI: run locally via verify/stylist-verify.json when personalAgentLoopTools is present</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>Read the right column, not the left.</b> The blind spots are the documentation: when you add a behavior, ask which layer would catch its regression, and if the answer is “none,” you add the assertion at the layer that <em>can</em> see it — usually both L1 (logic) and L2 (pixels/timing). The dashed layer runs on the owner's machine, not in CI.</figcaption>
+  </figure>
+
+  <h3>Who has actually caught the bugs</h3>
+  <figure>
+    <div class="chart">
+      <div class="crow"><span class="lbl">agentloop skills</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="val">6</span></div>
+      <div class="crow"><span class="lbl">Human eye on screenshots</span><span class="track"><span class="fill" style="width:33.3%"></span></span><span class="val">2</span></div>
+      <div class="crow"><span class="lbl">L1 jsdom</span><span class="track"><span class="fill" style="width:33.3%"></span></span><span class="val">2</span></div>
+      <div class="crow"><span class="lbl">L2 Playwright</span><span class="track"><span class="fill" style="width:33.3%"></span></span><span class="val">2</span></div>
+      <div class="crow"><span class="lbl">L3 Lighthouse</span><span class="track"><span class="fill" style="width:33.3%"></span></span><span class="val">2</span></div>
+      <div class="crow"><span class="lbl">CI runner (env diff)</span><span class="track"><span class="fill" style="width:16.7%"></span></span><span class="val">1</span></div>
+    </div>
+    <figcaption><b>15 defects across 19 ledger entries</b> (the other 4 are capability notes), attributed to the layer that caught them. No single layer found even half. The two “eye” entries — a stray focus ring left by the test suite itself, and a hero lede pushing the CTA below the fold on short phones — are the reason screenshots get looked at, not just captured.</figcaption>
+  </figure>
+
+  <h3>How good are the tests themselves</h3>
+  <figure>
+    <div class="chart">
+      <div class="crow"><span class="lbl">Line coverage</span><span class="track"><span class="fill" style="width:97%"></span></span><span class="val">97.0%</span></div>
+      <div class="crow"><span class="lbl">Branch coverage</span><span class="track"><span class="fill" style="width:93.2%"></span></span><span class="val">93.2%</span></div>
+      <div class="crow"><span class="lbl">Mutation score (mutmut)</span><span class="track"><span class="fill" style="width:63%"></span><span class="marker" style="left:80%"></span><span class="marker-lbl below" style="left:80%">informal 80% target</span></span><span class="val">63.0%</span></div>
+    </div>
+    <figcaption><b><code>validate_content.py</code>, the file the client's every edit passes through.</b> The mutation run (198/313 killed) is the honest number: it exposed that email format-checking, <code>--quiet</code>, and the usage text were untested despite 97% line coverage — all three now have tests. Surviving mutants are overwhelmingly message-<em>wording</em> changes, which the tests deliberately don't pin verbatim. <code>build.py</code> reads 58%/46% by the same tools, an artifact of its whole-build tests running via subprocess where coverage can't trace; its real coverage is carried by the 20 renderer/image unit tests plus L0–L3 downstream.</figcaption>
+  </figure>
+</section>
+
+<section id="ci">
+  <span class="eyebrow">8 · CI &amp; deploy</span>
+  <h2>The pipeline is the release process — there is no manual deploy</h2>
+  <figure class="diagram">
+    <svg viewBox="0 0 940 275" role="img" aria-label="CI flow: a push picks preview or release mode, validates, builds twice for determinism, runs four oracle layers in sequence, and only a fully green run deploys to Pages; any red step leaves the live site untouched.">
+      <g fill="none" stroke="currentColor" stroke-width="1.3" font-family="Public Sans,sans-serif" font-size="12">
+        <rect x="20" y="95" width="92" height="44" rx="8"/><text x="66" y="114" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">push to</text><text x="66" y="129" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">main</text>
+        <rect x="146" y="95" width="128" height="44" rx="8"/><text x="210" y="114" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">pick mode</text><text x="210" y="130" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">content.json? release : preview</text>
+        <rect x="308" y="95" width="108" height="44" rx="8"/><text x="362" y="114" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">validate</text><text x="362" y="130" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">plain-English errors</text>
+        <rect x="450" y="95" width="118" height="44" rx="8"/><text x="509" y="114" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">build ×2</text><text x="509" y="130" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">manifests must match</text>
+        <rect x="602" y="95" width="148" height="44" rx="8"/><text x="676" y="114" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">L0 → L1 → L2 → L3</text><text x="676" y="130" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">stop at first red</text>
+        <rect x="784" y="95" width="136" height="44" rx="8" stroke-width="2"/><text x="852" y="114" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">deploy-pages</text><text x="852" y="130" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">index + img + robots + CNAME</text>
+        <line x1="112" y1="117" x2="139" y2="117" marker-end="url(#ar2)"/>
+        <line x1="274" y1="117" x2="301" y2="117" marker-end="url(#ar2)"/>
+        <line x1="416" y1="117" x2="443" y2="117" marker-end="url(#ar2)"/>
+        <line x1="568" y1="117" x2="595" y2="117" marker-end="url(#ar2)"/>
+        <line x1="750" y1="117" x2="777" y2="117" marker-end="url(#ar2)"/>
+        <path d="M 362 139 L 362 195 L 852 195 L 852 225" fill="none" stroke-dasharray="4 3"/>
+        <path d="M 509 139 L 509 195" fill="none" stroke-dasharray="4 3"/>
+        <path d="M 676 139 L 676 195" fill="none" stroke-dasharray="4 3"/>
+        <rect x="712" y="212" width="208" height="42" rx="8" stroke-dasharray="4 3"/>
+        <text x="816" y="230" text-anchor="middle" stroke="none" fill="currentColor" font-size="11.5">any red step ⇒ run fails,</text>
+        <text x="816" y="245" text-anchor="middle" stroke="none" fill="currentColor" font-size="11.5">live site keeps its last green build</text>
+        <text x="66" y="70" stroke="none" fill="currentColor" opacity=".65" font-size="11">SOURCE_DATE_EPOCH</text>
+        <text x="66" y="84" stroke="none" fill="currentColor" opacity=".65" font-size="11">= commit time</text>
+        <defs>
+          <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+      </g>
+    </svg>
+    <figcaption><b>The client-safety property lives in the dashed path.</b> A stylist committing a malformed <code>content.json</code> from her phone gets a red run whose first failing step names the field in plain language (<code>::error title=content.json needs a fix</code>) — and the live site is untouched, because deploy only follows a fully green verify job. There is deliberately no way to deploy around it.</figcaption>
+  </figure>
+  <div class="tablewrap"><table>
+    <tr><th>Environment</th><th>Where</th><th>Quirks that matter</th></tr>
+    <tr><td>CI (source of truth)</td><td>ubuntu-latest, Python 3.12, Node 22</td><td>Slower than dev machines — it caught the image-decode race (#19). Pins Pillow via <code>requirements.txt</code>, Playwright Chromium via <code>npx playwright install</code>.</td></tr>
+    <tr><td>Owner's Windows box</td><td><code>~/hairstylistSiteProject/stylist-site</code></td><td>Authenticated <code>gh</code> as casper3912; <code>.gitattributes * -text</code> protects byte-identity on checkout.</td></tr>
+    <tr><td>Pages runtime</td><td><code>casper3912.github.io/stylist-site</code></td><td>Serves exactly what the run staged; verify with <code>sha256(index.html) == build-manifest.json</code> — this check has been run and passes.</td></tr>
+  </table></div>
+</section>
+
+<section id="invariants">
+  <span class="eyebrow">9 · Invariants &amp; gates</span>
+  <h2>Ten non-negotiables and who enforces each</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Invariant</th><th>Statement</th><th>Enforced by</th></tr>
+    <tr><td>I1</td><td>No code touches appointments or payments</td><td>L0 forbid-regexes (payment SDK tokens, storage APIs) + review</td></tr>
+    <tr><td>I2</td><td>Single file; only <code>img/*</code> external, relative paths</td><td>L0 + L1 structural + L2 request log</td></tr>
+    <tr><td>I3</td><td>Zero network requests with all flags off</td><td>L2 Chromium request log (the ground truth) + L0/L1 approximations</td></tr>
+    <tr><td>I4</td><td>No real client PII before GATE-1; no customer PII ever</td><td><code>--no-placeholders</code> gate + this being a placeholder tree</td></tr>
+    <tr><td>I5</td><td>No EXIF/GPS in any shipped image</td><td>build-time assert + L0 byte scan + armed-trap pytest</td></tr>
+    <tr><td>I6</td><td>Byte-deterministic build; served sha ≡ manifest</td><td>CI double-build diff + L0 + post-deploy curl check</td></tr>
+    <tr><td>I7</td><td>Client edits = <code>content.json</code> + <code>img-src/</code>, nothing else</td><td>Architecture (§4) + I7 spot-checks in L0</td></tr>
+    <tr><td>I8</td><td>Lighthouse mobile ≥ 90/95/90/90</td><td>L3 in CI (currently 99/100/100/100)</td></tr>
+    <tr><td>I9</td><td>Client owns repo + domain at handover</td><td>Process — see gates below</td></tr>
+    <tr><td>I10</td><td>No public action without its named gate</td><td>Process; the placeholder demo publish was an explicit owner decision</td></tr>
+  </table></div>
+  <h4>The three gates</h4>
+  <p><b>GATE-1</b> — owner supplies real <code>content.json</code> + photos; real names may enter the tree; badge goes green. <b>GATE-2</b> — client approves the preview before anything is created under her name. <b>GATE-3</b> — DNS pointed at a domain <em>she registered</em>. End state per I9: repo transferred to (or created under) the client's account, owner demoted to removable collaborator. The current <code>casper3912/stylist-site</code> is the demo/staging home, not her site.</p>
+</section>
+
+<section id="runbook">
+  <span class="eyebrow">10 · Runbook</span>
+  <h2>The tasks you'll actually do</h2>
+  <dl class="runbook">
+    <dt>Any engineering change, always</dt>
+    <dd><pre><code>python3 build.py --inline preview.html   # rebuild everything
+npm run verify        # L0 → L1 → L2 → L3 locally; exit 0 = safe to push
+python3 -m pytest -q  # 66 tests, ~9 s</code></pre>Then look at <code>verify/shots/390-top.png</code> and <code>1280-full.png</code> — two ledger entries exist only because someone looked.</dd>
+    <dt>Client changed a price / hours (no engineer needed)</dt>
+    <dd>She edits <code>content.json</code> in the GitHub web editor per <code>docs/client-guide.md</code>; the Action does the rest. Your only involvement is if the run goes red and the plain-language error isn't enough — which is itself a bug in the error message, worth fixing.</dd>
+    <dt>Execute GATE-1 (placeholder → real content)</dt>
+    <dd>1) Copy <code>content.example.json</code> → <code>content.json</code>, fill from the intake form. 2) Replace <code>img-src/</code> contents with her photos (rights checkbox confirmed), names matching <code>gallery[].src</code> stems; delete <code>make_placeholders.py</code>. 3) <code>python3 build.py --release</code> — it refuses until every placeholder string is gone, including <code>seo.canonical_url</code>. 4) Full local verify, then push; CI flips to release mode automatically because <code>content.json</code> now exists.</dd>
+    <dt>Switch booking vendor</dt>
+    <dd>Change <code>booking.vendor</code> + <code>booking.url</code>; the validator checks the URL sits on that vendor's real domain (extend <code>VENDOR_HOSTS</code> in <code>validate_content.py</code> if a vendor changes domains). Then a human books a test appointment — no oracle can verify her account is wired correctly (standing gap).</dd>
+    <dt>Enable the booking embed</dt>
+    <dd><code>booking.mode="embed"</code> + paste the vendor's snippet into <code>embed_snippet</code>. It mounts lazily on first Book tap; the vendor's host becomes the one allowlisted exception in the network tests. Prefer not to: link-out is simpler, faster, and unbreakable.</dd>
+    <dt>Add a section type</dt>
+    <dd>Schema first (<code>content.schema.json</code> + example + validator test), then a <code>render_*()</code> in <code>build.py</code> with everything through <code>E()</code>, a <code>__SLOT__</code> in the template, and assertions at L1 (presence iff content) and L2 (layout) — the section must vanish cleanly when its content block is empty, like reviews does.</dd>
+    <dt>Run the extended (agentloop) pass</dt>
+    <dd>On the owner's machine: <code>python3 &lt;tools&gt;/flow/scripts/flow.py run verify/stylist-verify.json --var tools=&lt;tools&gt;</code> where <code>&lt;tools&gt;</code> is <code>personalAgentLoopTools/skills</code>. 16 steps; <code>links</code> is allow-fail until GATE-1 replaces the placeholder URLs.</dd>
+  </dl>
+</section>
+
+<section id="failures">
+  <span class="eyebrow">11 · Failure modes</span>
+  <h2>Symptom → cause → fix</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+    <tr><td>Build exits “palette fails WCAG AA”</td><td>Client asked for a light <code>accent_hex</code></td><td>Working as designed — darken the hex or use a preset; the printed ratios name the failing pair</td></tr>
+    <tr><td>Build exits “img-src/ has no &lt;stem&gt;”</td><td><code>gallery[].src</code> stem doesn't match a source photo's filename</td><td>Rename the photo or the JSON entry; stems must match exactly, extension aside</td></tr>
+    <tr><td>CI “Determinism check” diff</td><td>A code path let the wall clock, dict ordering, or an unpinned encoder into the output</td><td>Reread §5; the diff shows exactly which manifest key moved. Image shas moving ⇒ Pillow drifted: re-pin</td></tr>
+    <tr><td>CI red on L2 only, green locally</td><td>Timing: the runner is slower (this exact thing was ledger #19)</td><td>Don't retry until green — find the awaited condition the test assumed. Waits must be for <em>state</em>, never durations</td></tr>
+    <tr><td>Lighthouse perf dips below 90</td><td>Almost always image weight or new render-blocking work</td><td><code>build-manifest.json</code> lists per-file sizes; the 200 KB per-image loop protects you unless someone bypassed <code>process_image</code></td></tr>
+    <tr><td>Badge shows FAIL on the live site</td><td>“Impossible” — CI ran the same suite. So: a browser-specific behavior, or someone hand-edited deployed files</td><td>Open the self-test report disclosure, note the assertion, reproduce in that browser, add the case to L2, redeploy through the pipeline</td></tr>
+    <tr><td>Mailto form “does nothing” on a client's machine</td><td>No default mail app configured on their device</td><td>Known limitation of mailto mode; the durable answer is <code>quote_form.mode="formspree"</code> (50 free submissions/month)</td></tr>
+    <tr><td>visual-diff flakes on full-page screenshots</td><td>Lazy images + smooth-scroll racing capture (ledger #12)</td><td>The <code>settle()</code> in verify-visual.js is the pattern: scroll through, force eager, wait bounded, <em>then</em> capture</td></tr>
+  </table></div>
+</section>
+
+<section id="colophon">
+  <span class="eyebrow">12 · Colophon</span>
+  <h2>Provenance and epistemic honesty</h2>
+  <p>Claims in this project carry epistemic tags in the repo docs: <span class="chip tag">MEASURED</span> ran here and the number is real · <span class="chip tag">SOURCED</span> read from a primary source on a stated date · <span class="chip tag">ASSUMED</span> awaiting validation, with the validation step named. Everything quantitative in this manual is MEASURED from build <code>f7c01b5a61f7</code> on 2026-08-31. Vendor pricing in <code>docs/vendor-recommendation.md</code> is SOURCED with dates and drifts quarterly — re-verify before the client picks.</p>
+  <p>Where to go deeper: <code>README.md</code> (verification status, handoff deviations, claims-register drift) · <code>docs/oracle_gap_ledger.md</code> (all 19 entries — the most instructive file in the repo) · <code>docs/client-guide.md</code> (what the client was promised she could do alone) · the original handoff JSON (<code>hairstylist-site-2026-08</code>) for work-stream rationale. Standing gaps no automation covers: the Book button reaching <em>her</em> vendor account, a real mailto send landing in her inbox, photo rights, and the Google Rich Results test post-GATE-3.</p>
+  <p style="color:var(--muted);font-size:.86rem">Prepared for the maintaining engineer of stylist-site · placeholder build · rose-gold preset shown on the live demo.</p>
+</section>
+</main>
+</div>
+</body></html>
