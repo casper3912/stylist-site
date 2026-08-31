@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0"><title>Stylist-Site Integration Plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#FBF8F5;--surface:#FFFFFF;--ink:#27201F;--muted:#6E625F;--line:#E8DDD6;--code-bg:#F4EDE7;
+  --accent:#8E4A58;--accent-soft:#F5E7E9;
+  --good:#1E6B3C;--good-bg:#E7F3EB;--bad:#8A2626;--bad-bg:#F8E9E9;--warn:#7A5200;--warn-bg:#F6EDD9;
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;
+  --track:#EBE2DB;
+  --display:'Fraunces',Georgia,serif;--body:'Public Sans',-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1F1A18;--surface:#292321;--ink:#EFE7E2;--muted:#A99C95;--line:#3B322E;--code-bg:#322B27;
+    --accent:#D79BA6;--accent-soft:#3A2C2F;
+    --good:#7FC796;--good-bg:#22382A;--bad:#E08B8B;--bad-bg:#3D2626;--warn:#D9B36A;--warn-bg:#3A3120;
+    --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#008300;
+    --track:#3B332F;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1F1A18;--surface:#292321;--ink:#EFE7E2;--muted:#A99C95;--line:#3B322E;--code-bg:#322B27;
+  --accent:#D79BA6;--accent-soft:#3A2C2F;
+  --good:#7FC796;--good-bg:#22382A;--bad:#E08B8B;--bad-bg:#3D2626;--warn:#D9B36A;--warn-bg:#3A3120;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#008300;
+  --track:#3B332F;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--display);font-weight:500;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .5rem}
+h1{font-size:clamp(2rem,5vw,3rem)}
+h2{font-size:clamp(1.5rem,3.5vw,2.05rem);margin-top:0}
+h3{font-size:1.22rem;margin-top:2rem}
+h4{font-family:var(--body);font-weight:600;font-size:1rem;margin-top:1.5rem}
+p{margin:0 0 1rem;max-width:70ch}
+li{max-width:66ch;margin-bottom:.35rem}
+code,pre{font-family:var(--mono);font-size:.855em}
+code{background:var(--code-bg);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.9rem 1.1rem;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0}
+.eyebrow{display:block;font-size:.74rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:.6rem}
+.wrap{display:grid;grid-template-columns:1fr;gap:0 3rem;width:min(100% - 2.5rem,1160px);margin-inline:auto}
+main{min-width:0}
+section{padding:2.6rem 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.toc{display:none}
+@media (min-width:980px){
+  .wrap{grid-template-columns:215px 1fr}
+  .toc{display:block;position:sticky;top:1.5rem;align-self:start;padding:1.4rem 0;font-size:.86rem}
+  .toc ol{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+  .toc a{color:var(--muted);text-decoration:none}
+  .toc a:hover{color:var(--accent)}
+  .toc .h{font-family:var(--display);font-size:1.05rem;color:var(--ink);margin-bottom:.75rem}
+}
+header.hero{padding:3.2rem 0 2.4rem;border-bottom:1px solid var(--line)}
+.hero .sub{font-size:1.1rem;color:var(--muted);max-width:62ch}
+.facts{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:1.4rem;font-size:.85rem}
+.facts span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;white-space:nowrap}
+.facts b{font-weight:600}
+.facts code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:1rem 0 1.5rem}
+th{text-align:left;font-weight:600;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+th,td{padding:.55rem .75rem .55rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.tablewrap table{min-width:640px}
+figure{margin:1.6rem 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.4rem 1.5rem}
+figure.diagram{padding:1.6rem}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:.9rem;max-width:75ch}
+figcaption b{color:var(--ink);font-weight:600}
+svg{max-width:100%;height:auto;display:block}
+.chip{display:inline-block;font-size:.74rem;font-weight:600;border-radius:999px;padding:.12rem .55rem;letter-spacing:.03em;white-space:nowrap}
+.chip.good{color:var(--good);background:var(--good-bg)}
+.chip.bad{color:var(--bad);background:var(--bad-bg)}
+.chip.warn{color:var(--warn);background:var(--warn-bg)}
+.chip.tag{color:var(--accent);background:var(--accent-soft)}
+.callout{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:.9rem 1.2rem;margin:1.2rem 0;max-width:72ch}
+.callout p{margin:0}
+/* charts (HTML bars) */
+.chart{display:grid;gap:.55rem;font-size:.86rem}
+.crow{display:grid;grid-template-columns:170px 1fr 66px;align-items:center;gap:.75rem}
+.crow .lbl{color:var(--ink);font-weight:500;text-align:right}
+.crow .val{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.track{position:relative;height:16px;background:var(--track);border-radius:4px 4px 4px 4px;overflow:visible}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--s1);border-radius:4px 4px 4px 4px;min-width:2px}
+.fill.acc{background:var(--s1)}
+.marker{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);opacity:.75}
+.marker-lbl{position:absolute;top:-1.45rem;font-size:.72rem;color:var(--muted);white-space:nowrap;transform:translateX(-50%)}
+.marker-lbl.below{top:auto;bottom:-1.5rem}
+.stack{display:flex;gap:2px;height:30px;border-radius:6px;overflow:hidden;margin:1.6rem 0 .8rem}
+.stack div{min-width:3px}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:.4rem;vertical-align:-1px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.8rem;margin:1.2rem 0}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem}
+.tile .n{font-family:var(--display);font-size:1.9rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .t{font-size:.78rem;color:var(--muted);margin-top:.2rem}
+.tile .d{font-size:.74rem;color:var(--muted)}
+.filetree{font-family:var(--mono);font-size:.82rem;line-height:1.75;overflow-x:auto}
+.filetree i{font-style:normal;color:var(--muted)}
+.runbook dt{font-weight:600;margin-top:1.1rem}
+.runbook dd{margin:0 0 .4rem;max-width:70ch}
+kbd{font-family:var(--mono);font-size:.8em;background:var(--code-bg);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:.05em .4em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media print{.toc{display:none}}
+</style>
+<style>
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.3rem 1.5rem;margin:1.2rem 0}
+.card h3{margin-top:0}
+.card .head{display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center;margin-bottom:.6rem}
+.card .head h3{margin:0}
+.steps{counter-reset:step;list-style:none;padding:0;margin:.75rem 0}
+.steps li{counter-increment:step;position:relative;padding-left:2.1rem;margin-bottom:.55rem;max-width:75ch}
+.steps li::before{content:counter(step);position:absolute;left:0;top:.05rem;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:.78rem;font-weight:600;display:grid;place-items:center}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.25rem 1rem;font-size:.88rem;margin:.6rem 0}
+.kv b{font-weight:600;white-space:nowrap}
+.diffjson{font-size:.82rem}
+.diffjson .add{color:var(--good)}
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <div class="h">Integration Plan</div>
+  <ol>
+    <li><a href="#doctrine">1 · Doctrine</a></li>
+    <li><a href="#decide">2 · Choosing the vendor</a></li>
+    <li><a href="#booking">3 · Booking runbooks</a></li>
+    <li><a href="#quote">4 · Quote form</a></li>
+    <li><a href="#domain">5 · Domain, DNS, Pages</a></li>
+    <li><a href="#google">6 · Google surfaces</a></li>
+    <li><a href="#optin">7 · Opt-in layer</a></li>
+    <li><a href="#surface">8 · Integration surface</a></li>
+    <li><a href="#sequence">9 · Sequence &amp; effort</a></li>
+    <li><a href="#verify">10 · Verification matrix</a></li>
+    <li><a href="#never">11 · Non-integrations</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="eyebrow">Companion to the Field Manual · stylist-site</span>
+  <h1>Stylist-Site Integration Plan</h1>
+  <p class="sub">Every third-party service this project touches, with the concrete steps, the exact <code>content.json</code> change, the verification that proves it worked, and the invariant each integration is allowed to bend. Provider mechanics re-verified against primary docs 2026-08-31; steps that come from vendor dashboards will drift — trust the linked doc over this page when they disagree.</p>
+  <div class="facts">
+    <span>Integration doctrine: <b>rent, link out, verify</b></span>
+    <span>Default runtime network: <b>zero hosts</b></span>
+    <span>Owner effort, all P0 items: <b>≈ 3 h</b></span>
+  </div>
+</header>
+
+<section id="doctrine">
+  <span class="eyebrow">1 · Doctrine</span>
+  <h2>Three tiers, one rule per tier</h2>
+  <p>The handoff's architecture (rent the booking layer; the site converts a visitor into one click) turns "integrate with a provider" into a narrow, repeatable act. Every integration in this plan falls into one of three tiers, and each tier has exactly one rule:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Tier</th><th>Members</th><th>The rule</th></tr>
+    <tr><td><b>P0 — required</b></td><td>booking vendor · domain/DNS/Pages · Google Business Profile</td><td>Link out, never in. The site carries a URL to the provider; nothing from the provider runs on the page.</td></tr>
+    <tr><td><b>P1 — recommended</b></td><td>quote-form backend (Formspree) · Search Console</td><td>Accept the smallest possible coupling: a form <code>action</code> URL, a DNS TXT record. Still no scripts.</td></tr>
+    <tr><td><b>P2 — opt-in only</b></td><td>booking embed · Instagram embed · analytics</td><td>Off by default, flipped only in <code>content.json</code>, loaded lazily where possible, and each one widens the network allowlist that L0/L1/L2 enforce — the tests change <em>with</em> the flag, never around it.</td></tr>
+  </table></div>
+  <p>Two constants across all tiers. First, <b>the account always belongs to the client</b> (P8/I9): every provider signup below happens in her name with her email, with Michael driving over her shoulder — never an account of his that she'd have to migrate off later. Second, <b>every integration ends in a verification step</b>, and where no oracle can see it (does the Book button reach <em>her</em> calendar?), the plan names the human check instead of pretending.</p>
+</section>
+
+<section id="decide">
+  <span class="eyebrow">2 · Choosing the vendor</span>
+  <h2>The booking decision, as a tree</h2>
+  <figure class="diagram">
+    <svg viewBox="0 0 960 330" role="img" aria-label="Decision tree for choosing the booking vendor: an existing vendor is kept and linked; otherwise price and needs pick between Square, GlossGenius, Vagaro, and Fresha.">
+      <defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="1.3" font-family="Public Sans,sans-serif" font-size="12.5">
+        <rect x="20" y="130" width="200" height="52" rx="8" stroke-width="2"/>
+        <text x="120" y="152" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">Does she already have</text>
+        <text x="120" y="168" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">a booking app she likes?</text>
+        <rect x="290" y="24" width="190" height="48" rx="8"/>
+        <text x="385" y="44" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">Keep it. Link out.</text>
+        <text x="385" y="60" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">§3 — set vendor + url, done</text>
+        <line x1="220" y1="140" x2="283" y2="55" marker-end="url(#pa)"/>
+        <text x="240" y="92" stroke="none" fill="currentColor" opacity=".65" font-size="11">yes</text>
+        <rect x="290" y="150" width="190" height="52" rx="8" stroke-width="2"/>
+        <text x="385" y="172" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">What matters more:</text>
+        <text x="385" y="188" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">$0, or the client experience?</text>
+        <line x1="220" y1="172" x2="283" y2="175" marker-end="url(#pa)"/>
+        <text x="240" y="164" stroke="none" fill="currentColor" opacity=".65" font-size="11">no</text>
+        <rect x="560" y="96" width="180" height="50" rx="8"/>
+        <text x="650" y="115" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">Square Appointments</text>
+        <text x="650" y="132" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">$0/mo · default pick</text>
+        <line x1="480" y1="164" x2="553" y2="125" marker-end="url(#pa)"/>
+        <text x="500" y="136" stroke="none" fill="currentColor" opacity=".65" font-size="11">$0</text>
+        <rect x="560" y="176" width="180" height="50" rx="8"/>
+        <text x="650" y="195" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">GlossGenius</text>
+        <text x="650" y="212" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">$24–28/mo · nicest booking flow</text>
+        <line x1="480" y1="184" x2="553" y2="198" marker-end="url(#pa)"/>
+        <text x="498" y="206" stroke="none" fill="currentColor" opacity=".65" font-size="11">UX</text>
+        <rect x="560" y="256" width="180" height="50" rx="8" stroke-dasharray="5 4"/>
+        <text x="650" y="275" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">Vagaro / Fresha</text>
+        <text x="650" y="292" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">only if staff &gt;1 / wants marketplace</text>
+        <line x1="480" y1="196" x2="553" y2="272" marker-end="url(#pa)"/>
+        <text x="492" y="248" stroke="none" fill="currentColor" opacity=".65" font-size="11">edge cases</text>
+        <rect x="790" y="150" width="150" height="52" rx="8" stroke-width="2"/>
+        <text x="865" y="172" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">content.json:</text>
+        <text x="865" y="188" text-anchor="middle" stroke="none" fill="currentColor" font-family="JetBrains Mono,monospace" font-size="11">vendor + url</text>
+        <line x1="740" y1="121" x2="783" y2="162" marker-end="url(#pa)"/>
+        <line x1="740" y1="201" x2="783" y2="182" marker-end="url(#pa)"/>
+        <line x1="740" y1="281" x2="783" y2="196" marker-end="url(#pa)"/>
+      </g>
+    </svg>
+    <figcaption><b>Every path ends at the same two fields.</b> Whatever she picks, the site's side of the integration is <code>booking.vendor</code> + <code>booking.url</code> — the validator then enforces that the URL actually sits on that vendor's domain, so a typo'd or phished link can't ship. Fresha's caveat: $19.95/mo <em>plus</em> a one-time 20% (min $6) fee per new client from its marketplace; Vagaro ($23.99/mo) is priced for 1–10 staff. Pricing SOURCED 2026-08-31, drifts quarterly.</figcaption>
+  </figure>
+</section>
+
+<section id="booking">
+  <span class="eyebrow">3 · Booking runbooks</span>
+  <h2>Per-vendor: steps, the diff, the proof</h2>
+
+  <div class="card">
+    <div class="head"><h3>Square Appointments</h3><span class="chip tag">default pick</span><span class="chip good">$0/mo</span></div>
+    <div class="kv"><b>Account</b><span>squareup.com → Appointments free plan, client's email, her bank for deposits. ~20 min together.</span></div>
+    <ol class="steps">
+      <li>In her Square dashboard: <b>Online Booking → Channels → Add your booking flow to an existing site → Get Started → Get URL</b>. That hosted URL is the whole integration.</li>
+      <li>Configure the business rules there, not on the site: services with durations and prices, the $25 deposit, the 24-hour cancellation window, reminder texts.</li>
+      <li>Set <code>content.json</code>: <span class="diffjson"><code>"booking": {"vendor": "square", "mode": "link", "url": "&lt;the Get-URL link&gt;"}</code></span> and mirror the deposit/cancellation wording into <code>deposit_policy_text</code> / <code>cancellation_policy_text</code> so the site states what the vendor enforces.</li>
+      <li>Commit. The Action revalidates (URL must be on <code>squareup.com</code>/<code>square.site</code>), rebuilds every Book CTA, redeploys.</li>
+      <li><b>Human proof:</b> she books a real appointment with herself from her phone via the live site, sees the deposit screen, gets the confirmation text, then cancels it. No oracle can do this step.</li>
+    </ol>
+    <div class="kv"><b>Embed later?</b><span>Square also offers a button snippet, an iframe embed, and an "Advanced widget" filtered by service/staff (same Channels page → <b>Create button / Get embed code</b>, or <b>Online Booking → Advanced widget</b>). Only adopt via §7's embed procedure — never paste a snippet straight into the template.</span></div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>GlossGenius</h3><span class="chip tag">premium UX</span><span class="chip warn">$24–28/mo</span></div>
+    <ol class="steps">
+      <li>14-day trial on her email; she picks her booking-site name — the hosted page lives at <code>&lt;name&gt;.glossgenius.com</code>.</li>
+      <li>Services, deposits, policies configured in-app (it's phone-first, she'll likely do this solo).</li>
+      <li><code>"vendor": "glossgenius", "mode": "link", "url": "https://&lt;name&gt;.glossgenius.com"</code>. Same commit → validate → deploy path; the validator pins the domain.</li>
+      <li>Same human proof: one real self-booking end to end.</li>
+    </ol>
+    <div class="kv"><b>Caveat</b><span>Closed box — no Zapier/QuickBooks export. If she ever wants her books in accounting software, it's manual CSV. Say this before she pays, not after.</span></div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>Vagaro · Fresha · Booksy</h3><span class="chip warn">edge-case picks</span></div>
+    <p>Same shape, different URLs: Vagaro's hosted page is <code>vagaro.com/&lt;businessname&gt;</code> (its "Add the Booking Widget to Your Site" support doc covers the embed variant); Fresha exposes a profile/booking link from the dashboard; Booksy publishes per-business widget links ("How can I use Booksy Widgets?"). All three land in <code>content.json</code> as <code>vendor</code> + <code>mode: "link"</code> + <code>url</code>, and all three domains are already in the validator's <code>VENDOR_HOSTS</code>. If a vendor ever moves its booking host, the fix is one line in <code>validate_content.py</code> plus its test.</p>
+  </div>
+</section>
+
+<section id="quote">
+  <span class="eyebrow">4 · Quote form</span>
+  <h2>Bridal quotes: mailto now, Formspree when it hurts</h2>
+  <p>The event-quote path deliberately ships with <b>zero infrastructure</b>: submitting builds a prefilled <code>mailto:</code> so the request arrives as ordinary email. Switch to Formspree only on a real trigger — a client whose phone has no mail app configured, or her asking why a quote never arrived.</p>
+  <div class="card">
+    <div class="head"><h3>Formspree upgrade</h3><span class="chip good">free · 50 submissions/mo</span><span class="chip tag">no script, plain POST</span></div>
+    <ol class="steps">
+      <li>formspree.io account on her email → <b>New form</b> → copy the endpoint, shaped <code>https://formspree.io/f/&lt;form-id&gt;</code>.</li>
+      <li>In the form's settings: set the notification address (her inbox) and turn on the redirect/thank-you if wanted. No site change needed for either.</li>
+      <li><code>content.json</code>: <span class="diffjson"><code>"quote_form": {"enabled": true, "mode": "formspree", "endpoint": "https://formspree.io/f/&lt;id&gt;", ...}</code></span> — the renderer already switches the form to <code>method="POST" action="&lt;endpoint&gt;"</code> with no JavaScript involved, and the validator refuses formspree mode without an endpoint.</li>
+      <li>Verification that exists today: <code>test_quote_form_modes</code> (renderer), L1's labels/required checks, L2's submit-interception test. <b>Human proof:</b> one real submission from a phone lands in her inbox with every field.</li>
+    </ol>
+    <div class="kv"><b>Invariant note</b><span>This is the one P1 item that adds a runtime network destination — a user-initiated form POST to <code>formspree.io</code>. Page-load network stays zero; the L2 request-log test is unaffected because it never submits the form. 50/mo is ample for bridal-quote volume; the paid tier exists if a prom season ever exceeds it.</span></div>
+  </div>
+</section>
+
+<section id="domain">
+  <span class="eyebrow">5 · Domain, DNS, Pages</span>
+  <h2>Her name on the door (GATE-3)</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><b>Register in her name</b> (I9): her registrar account, her card, ~$12/yr for a .com. Any mainstream registrar works; pick from her domain candidates on the intake form (Q8) after checking availability.</li>
+      <li><b>DNS records</b> — for <code>www</code>: a CNAME to <code>&lt;account&gt;.github.io</code>. For the apex: the four A records <code>185.199.108.153 / .109.153 / .110.153 / .111.153</code> (and the matching <code>2606:50c0:8000-8003::153</code> AAAA set for IPv6). Point apex and www both; pick one as canonical.</li>
+      <li><b>Repo side:</b> Settings → Pages → Custom domain → enter the domain (this writes the <code>CNAME</code> file the workflow already stages); <b>verify the domain</b> in account settings to prevent takeover; tick <b>Enforce HTTPS</b> once the cert issues (can take up to 24 h).</li>
+      <li><b>Site side:</b> <code>seo.canonical_url</code> → <code>https://&lt;domain&gt;/</code>. One commit updates canonical, OG URLs, sitemap, robots, and JSON-LD together — NAP consistency is generated, not maintained.</li>
+      <li><b>Proof:</b> <code>curl -sI https://&lt;domain&gt;</code> → 200 with the GitHub cert; served <code>index.html</code> sha equals <code>build-manifest.json</code> (the I6 check, re-run against the new host); Rich Results test on the new URL.</li>
+    </ol>
+    <div class="kv"><b>Sequencing</b><span>This is GATE-3 and comes <em>after</em> GATE-2 approval. Do it before the GBP listing goes live so Google indexes the final URL, never the github.io one. The github.io URL keeps working afterward and 301s to the domain.</span></div>
+  </div>
+</section>
+
+<section id="google">
+  <span class="eyebrow">6 · Google surfaces</span>
+  <h2>Where the customers actually come from</h2>
+  <p>The site's local-SEO role is to be the URL on a well-filled Google Business Profile and to carry structured data that agrees with it (INFERRED, A7 — the map pack outranks any solo site). The full walkthrough is already <code>docs/gbp-checklist.md</code>; the integration essentials:</p>
+  <ul>
+    <li><b>GBP appointment link:</b> the profile has a dedicated booking/appointment-link field — put <code>booking.url</code> there, not the website. The website field gets the domain. This makes "Book" work straight from the Google panel, skipping the site when the customer is ready — which is fine; the site's job is the undecided visitor.</li>
+    <li><b>Categories:</b> Hair salon primary, Make-up artist secondary — mirroring <code>schema_type: BeautySalon</code> so Google hears one story.</li>
+    <li><b>NAP:</b> profile name/address/phone must match the site footer and JSON-LD character-for-character on the number and street. The site side is generated from <code>content.json</code>; the profile side is manual — check it whenever either changes.</li>
+    <li><b>Search Console</b> (P1): verify the domain via a DNS TXT record at the registrar — no file, no script on the page. Gives her (and Michael, as a delegated user) query data at zero runtime cost.</li>
+    <li><b>Reviews loop:</b> the profile's short review link goes in her phone's notes → texted after appointments; chosen quotes come back into <code>content.json → reviews[]</code> with <code>"source": "google"</code>. That's the entire "reviews integration" — deliberately copy-paste, since scraping or embedding Google reviews adds scripts and ToS risk for zero conversion gain.</li>
+  </ul>
+</section>
+
+<section id="optin">
+  <span class="eyebrow">7 · Opt-in layer</span>
+  <h2>The three flags that widen the boundary</h2>
+  <div class="card">
+    <div class="head"><h3>Booking embed</h3><span class="chip warn">flags: booking.mode = "embed"</span></div>
+    <ol class="steps">
+      <li>Only on the client's explicit ask, and only with a vendor-documented snippet (Square's button/iframe/advanced widget; Vagaro's widget; Booksy's widget). Paste it into <code>booking.embed_snippet</code> — never into the template.</li>
+      <li>The runtime already mounts it <b>lazily on the first Book tap</b>, so page-load network stays zero and the sandbox-probe/L2 request-log checks still pass untouched.</li>
+      <li>Add the vendor's host to the expectation: the in-page allowlist test derives it from <code>booking.url</code> automatically; L0's iframe prohibition already keys off <code>mode</code>.</li>
+      <li>Re-run the full gauntlet + one manual booking through the embedded flow on a phone. Rollback is <code>mode: "link"</code> — one field.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <div class="head"><h3>Instagram</h3><span class="chip warn">flags.instagram_embed</span></div>
+    <p>Default stays the self-hosted six-photo grid with a "See more on Instagram" link — zero scripts, and the gallery is already her portfolio. The embed flag exists but should be argued <em>against</em>: Meta's embed.js is a runtime script from <code>instagram.com</code> (tokenless oEmbed returned 2026-06-15, but the script requirement stands), it's the single biggest Lighthouse-perf risk on the page, and its value over the grid is a like button. If she insists: flip the flag, the allowlist tests widen by <code>instagram.com</code> automatically, and budget a Lighthouse re-check because P7's ≥90 is now genuinely at risk.</p>
+  </div>
+  <div class="card">
+    <div class="head"><h3>Analytics</h3><span class="chip warn">flags.analytics · default "none"</span></div>
+    <p>Position it honestly: the conversion metric that matters — where bookings came from — lives in the <em>vendor's</em> analytics (Square and GlossGenius both attribute booking sources), already paid for and cookie-free from the site's perspective. If she still wants page counts: <b>Plausible</b> (~$9/mo, one ~1 KB script tag with <code>data-domain</code>, no cookies, no consent banner needed) — set <code>flags.analytics: "plausible"</code> + <code>analytics_id</code>, add a render path for the script tag gated on that flag with an L1 test asserting it's absent when off, and add <code>plausible.io</code> to the allowlist expectations. <b>GA4 is deliberately not offered</b>: cookie consent obligations would drag a consent banner onto a one-page brochure — the exact clutter this design exists to avoid.</p>
+  </div>
+</section>
+
+<section id="surface">
+  <span class="eyebrow">8 · Integration surface</span>
+  <h2>What actually crosses the boundary, mode by mode</h2>
+  <figure class="diagram">
+    <svg viewBox="0 0 960 300" role="img" aria-label="The page's network boundary: in the default configuration nothing crosses at load; each opt-in adds exactly one labelled crossing — a navigation to the booking vendor, a form POST to Formspree, a lazy script from an embed vendor or instagram.com or plausible.io.">
+      <defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="1.3" font-family="Public Sans,sans-serif" font-size="12.5">
+        <rect x="24" y="30" width="330" height="240" rx="12" stroke-width="2"/>
+        <text x="44" y="58" stroke="none" fill="currentColor" font-weight="600">index.html + img/ (self)</text>
+        <text x="44" y="80" stroke="none" fill="currentColor" opacity=".65" font-size="11.5">page load: ZERO external requests (I3)</text>
+        <text x="44" y="98" stroke="none" fill="currentColor" opacity=".65" font-size="11.5">enforced by L2's Chromium request log</text>
+        <rect x="44" y="118" width="290" height="34" rx="7"/>
+        <text x="189" y="139" text-anchor="middle" stroke="none" fill="currentColor" font-size="12">Book CTAs · services rows · GBP panel</text>
+        <rect x="44" y="164" width="290" height="34" rx="7"/>
+        <text x="189" y="185" text-anchor="middle" stroke="none" fill="currentColor" font-size="12">quote form (mailto → OS, or POST)</text>
+        <rect x="44" y="210" width="290" height="34" rx="7" stroke-dasharray="4 3"/>
+        <text x="189" y="231" text-anchor="middle" stroke="none" fill="currentColor" font-size="12">opt-in flags (embed · instagram · analytics)</text>
+        <line x1="470" y1="30" x2="470" y2="270" stroke-dasharray="7 5"/>
+        <text x="470" y="20" text-anchor="middle" stroke="none" fill="currentColor" opacity=".7" font-size="11.5">the boundary</text>
+        <line x1="354" y1="135" x2="600" y2="72" marker-end="url(#sa)"/>
+        <text x="495" y="73" stroke="none" fill="currentColor" opacity=".75" font-size="11.5">user navigation (a click)</text>
+        <rect x="610" y="46" width="330" height="42" rx="8"/>
+        <text x="775" y="65" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">booking vendor — calendar · deposits · payments</text>
+        <text x="775" y="80" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">squareup.com / glossgenius.com / vagaro.com / …</text>
+        <line x1="354" y1="181" x2="600" y2="148" marker-end="url(#sa)"/>
+        <text x="490" y="141" stroke="none" fill="currentColor" opacity=".75" font-size="11.5">user-initiated POST (P1)</text>
+        <rect x="610" y="126" width="330" height="40" rx="8"/>
+        <text x="775" y="145" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">formspree.io — quote emails to her inbox</text>
+        <text x="775" y="159" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">only if mode=formspree; mailto needs no crossing</text>
+        <line x1="354" y1="227" x2="600" y2="222" stroke-dasharray="4 3" marker-end="url(#sa)"/>
+        <text x="478" y="206" stroke="none" fill="currentColor" opacity=".75" font-size="11.5">lazy script, flag-gated (P2)</text>
+        <rect x="610" y="200" width="330" height="52" rx="8" stroke-dasharray="4 3"/>
+        <text x="775" y="220" text-anchor="middle" stroke="none" fill="currentColor" font-weight="600">embed vendor · instagram.com · plausible.io</text>
+        <text x="775" y="238" text-anchor="middle" stroke="none" fill="currentColor" opacity=".65" font-size="11">each flag widens the tested allowlist by exactly one host</text>
+      </g>
+    </svg>
+    <figcaption><b>Every provider integration is one arrow, and every arrow is either a user action or a flag.</b> Nothing crosses at page load in the default build; the allowlist the tests enforce is derived from <code>content.json</code>, so flipping a flag and widening the tests are the same edit. DNS/Pages and Google surfaces don't appear because they sit entirely outside the page: they route people <em>to</em> the boundary, not across it.</figcaption>
+  </figure>
+</section>
+
+<section id="sequence">
+  <span class="eyebrow">9 · Sequence &amp; effort</span>
+  <h2>Order of operations, tied to the gates</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Step</th><th>Integration</th><th>Depends on</th><th>Owner time</th><th>Client cost</th></tr>
+    <tr><td>1 · with intake</td><td>Vendor decision (§2) + account creation in her name; policies configured</td><td>intake answers (Q4/Q5)</td><td>30–45 min together</td><td>$0 (Square) – $28/mo</td></tr>
+    <tr><td>2 · GATE-1</td><td><code>booking.vendor/url</code> + policy text into <code>content.json</code> with the rest of the real content</td><td>step 1</td><td>in the GATE-1 hour</td><td>—</td></tr>
+    <tr><td>3 · GATE-2</td><td>Human booking proof on the preview; quote-form mailto proof from a phone</td><td>step 2</td><td>15 min</td><td>—</td></tr>
+    <tr><td>4 · GATE-3</td><td>Domain registered (her name) → DNS records → Pages custom domain + HTTPS → canonical flip</td><td>client approval</td><td>30 min + DNS wait</td><td>~$12/yr</td></tr>
+    <tr><td>5 · launch week</td><td>GBP claim/verify → categories, photos, appointment link = <code>booking.url</code> → review link saved; Search Console TXT</td><td>step 4 (final URL)</td><td>45 min together</td><td>$0</td></tr>
+    <tr><td>6 · on demand</td><td>Formspree flip · booking embed · Plausible — each a single-field change plus its §7 procedure</td><td>a real trigger, never speculation</td><td>≤30 min each</td><td>$0 · $0 · ~$9/mo</td></tr>
+  </table></div>
+  <p>Total planned owner effort for the required path (steps 1–5): <b>about three hours</b>, most of it sitting next to the client while accounts get created in her name — which is the point, not overhead: it's what makes Michael removable (I9) and the barter clean.</p>
+</section>
+
+<section id="verify">
+  <span class="eyebrow">10 · Verification matrix</span>
+  <h2>Who proves each integration</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Integration</th><th>Automated proof (already in the gauntlet)</th><th>Human-only proof</th></tr>
+    <tr><td>Booking link</td><td>validator's vendor-domain pin · L1 "all CTAs share booking.url" · L0 P6 check</td><td>one real self-booking: deposit screen, confirmation text, cancel</td></tr>
+    <tr><td>Booking embed</td><td>lazy-mount keeps L2 request log clean · allowlist widens from content.json · L0 iframe rule keyed to mode</td><td>embedded flow completes on a real phone</td></tr>
+    <tr><td>Quote (mailto)</td><td>L1 mailto construction · L2 fill + intercept</td><td>the opened draft actually sends; reply arrives</td></tr>
+    <tr><td>Quote (Formspree)</td><td>renderer mode test · validator endpoint rule</td><td>one live submission lands in her inbox</td></tr>
+    <tr><td>Domain/Pages</td><td>served-sha ≡ manifest (I6) re-run on the new host · CI deploy stage</td><td>Enforce-HTTPS toggle, cert issuance, both hosts resolve</td></tr>
+    <tr><td>GBP / structured data</td><td>L1 JSON-LD ↔ footer NAP consistency · one schema type only</td><td>Rich Results test on the live URL · listing NAP eyeball · Book button from the Google panel</td></tr>
+    <tr><td>Analytics (if ever)</td><td>new L1 test: script present iff flag; allowlist updated</td><td>a pageview shows up in the dashboard</td></tr>
+  </table></div>
+</section>
+
+<section id="never">
+  <span class="eyebrow">11 · Non-integrations</span>
+  <h2>Named refusals, so future-us doesn't relitigate them</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Tempting integration</th><th>Why the answer is no</th></tr>
+    <tr><td>Booking/vendor <b>APIs, webhooks, Zapier</b> (availability on the site, "live slots")</td><td>I1. The moment the site knows about appointments, it can be wrong about them, and being wrong about someone's wedding-day slot is the one failure this architecture cannot have. The vendor's own page is always right.</td></tr>
+    <tr><td><b>Payment anything</b> (deposit collection, gift cards, tip links on-site)</td><td>I1 + card-handling compliance. Deposits already work — inside the vendor.</td></tr>
+    <tr><td><b>Google reviews embed / scrape</b></td><td>Adds scripts and ToS exposure for content that converts identically as curated text in <code>reviews[]</code>.</td></tr>
+    <tr><td><b>Meta Pixel / TikTok pixel</b></td><td>Tracking scripts on a zero-network brochure invert its premise, drag in consent obligations, and measure nothing the vendor's booking-source report doesn't already answer.</td></tr>
+    <tr><td><b>Chat widgets</b> (Messenger, Tawk)</td><td>She already has DMs; a widget is a third inbox she didn't ask for plus the heaviest script class there is.</td></tr>
+    <tr><td><b>Email marketing</b> (Mailchimp forms)</td><td>Not until she asks with a use in mind; if she does, it follows the Formspree pattern — a plain POST, never a script.</td></tr>
+  </table></div>
+  <p style="color:var(--muted);font-size:.86rem;margin-top:1.5rem">Companion documents: the Field Manual (architecture &amp; verification) · <code>docs/vendor-recommendation.md</code> (client-facing pricing one-pager) · <code>docs/gbp-checklist.md</code> (full Google walkthrough). Provider steps SOURCED 2026-08-31 from Square, GitHub, Formspree, Plausible, Vagaro and Booksy documentation; dashboards drift — the linked doc wins.</p>
+</section>
+</main>
+</div>
+</body></html>
