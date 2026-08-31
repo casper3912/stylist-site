@@ -79,4 +79,6 @@ The Facebook post is a two-sentence ask — hairstylist *and* makeup artist, Avo
 
 ## Gates still ahead
 
-GATE-1 real `content.json` + photos → GATE-2 client approves preview → GATE-3 DNS. Nothing here has been pushed anywhere public.
+GATE-1 real `content.json` + photos → GATE-2 client approves preview → GATE-3 DNS.
+
+**Placeholder demo is live at https://casper3912.github.io/stylist-site/** (owner's account, preview mode, no client data — MEASURED 2026-08-31: served `index.html` sha256 equals `build-manifest.json`, badge reads `self-tests PASS 42/42 (1 skipped) · PREVIEW` in real Chrome on Windows). The client's own repo and domain remain gated as above.
